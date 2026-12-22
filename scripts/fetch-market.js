@@ -48,8 +48,9 @@ async function yahoo(sym, range = '2mo') {
       const last = rows.filter((x) => x.closePrice > 0), a = last.at(-1), b = last.at(-2);
       const t = await get(`https://m.stock.naver.com/api/index/${ix}/trend`);
       const n = (s) => +String(s).replace(/[,+]/g, '');
-      out.korea[ix] = { date: a.localDate, close: r2(a.closePrice), chgPct: r2((a.closePrice / b.closePrice - 1) * 100),
-        flowDate: t.bizdate, flowKrw100m: { 개인: n(t.personalValue), 외국인: n(t.foreignValue), 기관: n(t.institutionalValue) } };
+      const f8 = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
+      out.korea[ix] = { date: f8(a.localDate), close: r2(a.closePrice), chgPct: r2((a.closePrice / b.closePrice - 1) * 100),
+        flowDate: f8(t.bizdate), flowKrw100m: { 개인: n(t.personalValue), 외국인: n(t.foreignValue), 기관: n(t.institutionalValue) } };
     } catch (e) { out.errors.push(`${ix} ${e.message}`); }
   }
   out.etf.sort((a, b) => b.chgPct - a.chgPct);
