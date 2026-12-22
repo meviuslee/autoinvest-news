@@ -1,8 +1,13 @@
 name: morning-brief
 on:
   schedule:
-    - cron: '25 22 * * 0-4'   # 07:25 KST 월~금
-    - cron: '50 22 * * 0-4'   # 07:50 KST 재시도(실패했을 때)
+    # GitHub 예약 실행은 몇 시간씩 늦거나 빠지기도 해서 여러 번 건다(이미 만들었으면 바로 건너뜀). 정각을 피한 분.
+    - cron: '47 21 * * 0-4'   # 06:47 KST
+    - cron: '13 22 * * 0-4'   # 07:13
+    - cron: '37 22 * * 0-4'   # 07:37
+    - cron: '03 23 * * 0-4'   # 08:03
+    - cron: '31 23 * * 0-4'   # 08:31
+    - cron: '07 0 * * 1-5'    # 09:07
   workflow_dispatch:
 permissions:
   contents: write
