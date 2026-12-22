@@ -1,0 +1,468 @@
+{
+ "v": 1,
+ "day": "2026-12-22",
+ "generatedAt": "2026-12-22T05:25:14.208Z",
+ "model": "claude-opus-5-5",
+ "market": {
+  "at": "2026-12-22T05:23:08.161Z",
+  "index": [
+   {
+    "sym": "^GSPC",
+    "name": "S&P 500",
+    "date": "2026-12-21",
+    "close": 7349.16,
+    "chgPct": 0.66,
+    "fromHighPct": -6.01
+   },
+   {
+    "sym": "^IXIC",
+    "name": "나스닥 종합",
+    "date": "2026-12-21",
+    "close": 25017.28,
+    "chgPct": 0.52,
+    "fromHighPct": -9.36
+   },
+   {
+    "sym": "^DJI",
+    "name": "다우존스",
+    "date": "2026-12-21",
+    "close": 49799.83,
+    "chgPct": 0.45,
+    "fromHighPct": -8.37
+   },
+   {
+    "sym": "^NDX",
+    "name": "나스닥100",
+    "date": "2026-12-21",
+    "close": 27897.92,
+    "chgPct": 0.26,
+    "fromHighPct": -10.65
+   },
+   {
+    "sym": "^RUT",
+    "name": "러셀2000",
+    "date": "2026-12-21",
+    "close": 2695.66,
+    "chgPct": 0.32,
+    "fromHighPct": -12.15
+   },
+   {
+    "sym": "^SOX",
+    "name": "필라델피아 반도체",
+    "date": "2026-12-21",
+    "close": 10125.62,
+    "chgPct": -0.67,
+    "fromHighPct": -30.81
+   },
+   {
+    "sym": "^VIX",
+    "name": "VIX(변동성)",
+    "date": "2026-12-21",
+    "close": 17,
+    "chgPct": -2.24,
+    "fromHighPct": -52.63
+   },
+   {
+    "sym": "ES=F",
+    "name": "S&P500 선물",
+    "date": "2026-12-22",
+    "close": 7411.5,
+    "chgPct": -0.04,
+    "fromHighPct": -5.87
+   },
+   {
+    "sym": "NQ=F",
+    "name": "나스닥100 선물",
+    "date": "2026-12-22",
+    "close": 28076,
+    "chgPct": -0.36,
+    "fromHighPct": -10.82
+   }
+  ],
+  "macro": [
+   {
+    "sym": "^TNX",
+    "name": "미국채 10년 금리(%)",
+    "date": "2026-12-21",
+    "level": 5.01,
+    "chgBp": 3.1
+   },
+   {
+    "sym": "^FVX",
+    "name": "미국채 5년 금리(%)",
+    "date": "2026-12-21",
+    "level": 4.854,
+    "chgBp": 3.6
+   },
+   {
+    "sym": "^IRX",
+    "name": "미국채 3개월 금리(%)",
+    "date": "2026-12-21",
+    "level": 4.303,
+    "chgBp": 1.3
+   },
+   {
+    "sym": "DX-Y.NYB",
+    "name": "달러인덱스",
+    "date": "2026-12-22",
+    "level": 106.27,
+    "chgPct": 0.1
+   },
+   {
+    "sym": "KRW=X",
+    "name": "원/달러",
+    "date": "2026-12-22",
+    "level": 1338.69,
+    "chgPct": -0.28
+   },
+   {
+    "sym": "JPY=X",
+    "name": "엔/달러",
+    "date": "2026-12-22",
+    "level": 161.66,
+    "chgPct": -0.02
+   },
+   {
+    "sym": "CL=F",
+    "name": "WTI 유가",
+    "date": "2026-12-22",
+    "level": 81.42,
+    "chgPct": -0.63
+   },
+   {
+    "sym": "GC=F",
+    "name": "금",
+    "date": "2026-12-22",
+    "level": 3617.7,
+    "chgPct": -0.5
+   },
+   {
+    "sym": "HG=F",
+    "name": "구리",
+    "date": "2026-12-22",
+    "level": 5.48,
+    "chgPct": 1.13
+   },
+   {
+    "sym": "BTC-USD",
+    "name": "비트코인",
+    "date": "2026-12-22",
+    "level": 45300,
+    "chgPct": -2.38
+   }
+  ],
+  "etf": [
+   {
+    "sym": "ITA",
+    "name": "방산",
+    "date": "2026-12-21",
+    "chgPct": 1.94,
+    "valueUsdM": 133,
+    "valueRatio20d": 0.97
+   },
+   {
+    "sym": "LIT",
+    "name": "2차전지",
+    "date": "2026-12-21",
+    "chgPct": 1.11,
+    "valueUsdM": 14,
+    "valueRatio20d": 1.35
+   },
+   {
+    "sym": "XLC",
+    "name": "통신",
+    "date": "2026-12-21",
+    "chgPct": 1.09,
+    "valueUsdM": 1203,
+    "valueRatio20d": 1.68
+   },
+   {
+    "sym": "XLE",
+    "name": "에너지",
+    "date": "2026-12-21",
+    "chgPct": 0.83,
+    "valueUsdM": 1900,
+    "valueRatio20d": 0.99
+   },
+   {
+    "sym": "XLI",
+    "name": "산업재",
+    "date": "2026-12-21",
+    "chgPct": 0.46,
+    "valueUsdM": 1176,
+    "valueRatio20d": 0.77
+   },
+   {
+    "sym": "IWM",
+    "name": "소형주",
+    "date": "2026-12-21",
+    "chgPct": 0.29,
+    "valueUsdM": 6325,
+    "valueRatio20d": 0.87
+   },
+   {
+    "sym": "XLK",
+    "name": "기술",
+    "date": "2026-12-21",
+    "chgPct": 0.19,
+    "valueUsdM": 1662,
+    "valueRatio20d": 0.69
+   },
+   {
+    "sym": "IGV",
+    "name": "소프트웨어",
+    "date": "2026-12-21",
+    "chgPct": 0.17,
+    "valueUsdM": 633,
+    "valueRatio20d": 0.69
+   },
+   {
+    "sym": "XLF",
+    "name": "금융",
+    "date": "2026-12-21",
+    "chgPct": 0.07,
+    "valueUsdM": 2070,
+    "valueRatio20d": 0.85
+   },
+   {
+    "sym": "XLV",
+    "name": "헬스케어",
+    "date": "2026-12-21",
+    "chgPct": 0.01,
+    "valueUsdM": 1647,
+    "valueRatio20d": 0.74
+   },
+   {
+    "sym": "TAN",
+    "name": "태양광",
+    "date": "2026-12-21",
+    "chgPct": -0.03,
+    "valueUsdM": 39,
+    "valueRatio20d": 1.03
+   },
+   {
+    "sym": "URA",
+    "name": "원자력",
+    "date": "2026-12-21",
+    "chgPct": -0.1,
+    "valueUsdM": 151,
+    "valueRatio20d": 1.14
+   },
+   {
+    "sym": "XLY",
+    "name": "임의소비재",
+    "date": "2026-12-21",
+    "chgPct": -0.11,
+    "valueUsdM": 715,
+    "valueRatio20d": 0.75
+   },
+   {
+    "sym": "XBI",
+    "name": "바이오",
+    "date": "2026-12-21",
+    "chgPct": -0.2,
+    "valueUsdM": 1071,
+    "valueRatio20d": 0.82
+   },
+   {
+    "sym": "XLB",
+    "name": "소재",
+    "date": "2026-12-21",
+    "chgPct": -0.22,
+    "valueUsdM": 450,
+    "valueRatio20d": 0.7
+   },
+   {
+    "sym": "XLU",
+    "name": "유틸리티",
+    "date": "2026-12-21",
+    "chgPct": -0.3,
+    "valueUsdM": 662,
+    "valueRatio20d": 0.65
+   },
+   {
+    "sym": "KRE",
+    "name": "지역은행",
+    "date": "2026-12-21",
+    "chgPct": -0.8,
+    "valueUsdM": 1178,
+    "valueRatio20d": 0.7
+   },
+   {
+    "sym": "XLRE",
+    "name": "리츠",
+    "date": "2026-12-21",
+    "chgPct": -0.81,
+    "valueUsdM": 291,
+    "valueRatio20d": 0.86
+   },
+   {
+    "sym": "SMH",
+    "name": "반도체",
+    "date": "2026-12-21",
+    "chgPct": -0.99,
+    "valueUsdM": 3803,
+    "valueRatio20d": 0.76
+   },
+   {
+    "sym": "XLP",
+    "name": "필수소비재",
+    "date": "2026-12-21",
+    "chgPct": -2.11,
+    "valueUsdM": 1414,
+    "valueRatio20d": 0.84
+   }
+  ],
+  "korea": {
+   "KOSPI": {
+    "date": "20261222",
+    "close": 5166.58,
+    "chgPct": -2.34,
+    "flowDate": "20261222",
+    "flowKrw100m": {
+     "개인": 10440,
+     "외국인": -10869,
+     "기관": -611
+    }
+   },
+   "KOSDAQ": {
+    "date": "20261222",
+    "close": 743.65,
+    "chgPct": -2.05,
+    "flowDate": "20261222",
+    "flowKrw100m": {
+     "개인": 2957,
+     "외국인": -1791,
+     "기관": -997
+    }
+   }
+  },
+  "errors": []
+ },
+ "articles": 196,
+ "unverified": [
+  "15%"
+ ],
+ "headline": "미국 4일 연속 상승에도 반도체는 약세…외국인 매도 주의",
+ "summary": "간밤 미국 증시는 S&P 500 +0.66%, 나스닥 +0.52%로 4거래일 연속 올랐지만 필라델피아 반도체지수는 -0.67%로 홀로 밀렸습니다. 상승은 통신(XLC +1.09%, 거래대금 1.68배)처럼 수급이 실린 일부 업종이 이끌었고, 기술(XLK)·소프트웨어(IGV)는 거래대금 배율 0.69배로 거래가 붙지 않은 상승이었습니다. 미 하원이 AI 칩 수출통제 법안을 통과시키면서 반도체에 부담이 됐고, 미국채 10년물 금리는 5.01%(+3.1bp)로 5%대에 다시 올라섰습니다. 국내장은 20261222 기준 코스피 -2.34%, 코스닥 -2.05%였고, 외국인이 코스피에서 10869억원을 순매도해 수급이 무너진 상태입니다. 오늘은 반도체 비중을 낮게 보고, 수급이 실린 미국 업종과 연결된 2차전지·인터넷 소프트웨어 쪽이 상대적으로 낫다고 봅니다.",
+ "us": "미국 지수는 S&P 500 7349.16(+0.66%), 다우 49799.83(+0.45%), 나스닥 25017.28(+0.52%)로 올랐지만 나스닥100은 +0.26%에 그쳐 대형 기술주의 힘은 약했습니다. 상승을 이끈 것은 통신 업종(XLC +1.09%)으로, 알파벳이 AI 신제품을 잇따라 내놓은 효과가 컸고 거래대금도 20일 평균의 1.68배였습니다. 반대로 반도체(SMH -0.99%, SOX -0.67%)는 AI 칩 수출통제 법안 통과와 'AI 버블' 우려에 밀렸습니다. 나스닥100에 처음 편입된 앤트로픽이 하락한 것은 지수 편입에 따른 일회성 움직임으로 봅니다. 필수소비재(XLP -2.11%), 리츠(XLRE -0.81%), 지역은행(KRE -0.8%)은 금리 상승과 소비 둔화 우려로 약했고, 아시아 시간대 선물은 나스닥100 -0.36%, S&P500 -0.04%로 상승세가 이어질지 불확실합니다.",
+ "usSectors": [
+  {
+   "sym": "XLC",
+   "view": "수급 실린 강세",
+   "why": "+1.09%에 거래대금 1.68배로, 알파벳의 AI 신제품 효과가 실제 매수로 확인됐습니다.",
+   "korea": [
+    "인터넷 플랫폼(NAVER·카카오)",
+    "통신(KT·LG유플러스)"
+   ]
+  },
+  {
+   "sym": "LIT",
+   "view": "수급 실린 강세",
+   "why": "+1.11%에 거래대금 1.35배로 배율은 높지만, 거래대금 자체가 14백만달러로 작아 신뢰도는 중간입니다.",
+   "korea": [
+    "2차전지 셀·소재(LG에너지솔루션·에코프로비엠·포스코퓨처엠)"
+   ]
+  },
+  {
+   "sym": "ITA",
+   "view": "거래 없는 상승",
+   "why": "+1.94%로 올랐지만 거래대금이 0.97배에 그쳤고, 국방수권법 부결과 이란 전쟁 장기화 뉴스가 뒤섞인 상승입니다.",
+   "korea": [
+    "방산(한화에어로스페이스·LIG넥스원·KAI)"
+   ]
+  },
+  {
+   "sym": "XLE",
+   "view": "거래 없는 상승",
+   "why": "+0.83%에 거래대금 0.99배이고, 아시아장에서는 WTI가 81.42달러(-0.63%)로 되밀렸습니다.",
+   "korea": [
+    "정유(S-Oil·SK이노베이션)"
+   ]
+  },
+  {
+   "sym": "SMH",
+   "view": "약세",
+   "why": "-0.99%로, AI 칩 수출통제 법안 통과와 AI 투자 부채에 대한 경계심이 겹쳤습니다(거래대금 0.76배).",
+   "korea": [
+    "반도체(삼성전자·SK하이닉스)",
+    "반도체 장비(한미반도체 등)"
+   ]
+  },
+  {
+   "sym": "XLP",
+   "view": "약세",
+   "why": "-2.11%로 가장 약했고, 연말 소비가 신중하다는 신호가 나왔습니다(거래대금 0.84배).",
+   "korea": [
+    "생활소비재·음식료"
+   ]
+  },
+  {
+   "sym": "KRE",
+   "view": "약세",
+   "why": "-0.8%로, 금리 상승 속에서도 지역은행은 약했습니다(거래대금 0.7배).",
+   "korea": [
+    "은행"
+   ]
+  },
+  {
+   "sym": "XLRE",
+   "view": "약세",
+   "why": "-0.81%로, 10년물 금리가 5.01%로 오른 부담을 받았습니다.",
+   "korea": [
+    "리츠·건설"
+   ]
+  }
+ ],
+ "macro": "미국채 10년물 금리가 5.01%(+3.1bp), 5년물이 4.854%(+3.6bp)로 올라 성장주와 고PER 업종의 밸류에이션에 부담입니다. 원/달러는 1338.69원(-0.28%)으로 원화가 조금 강해져 수출주 환율 효과는 약해지지만, 외국인 매도 압력은 다소 줄어들 수 있습니다. 달러인덱스는 106.27(+0.1%)로 강세가 이어지고 있습니다. 구리 5.48(+1.13%)은 소재·비철에 우호적이고, WTI 81.42(-0.63%)는 중동 공급 리스크에도 2027년 공급 과잉 전망에 눌렸습니다. 금 -0.5%, 비트코인 -2.38%로 위험자산 심리는 전반적으로 조심스럽습니다.",
+ "koreaBias": {
+  "반도체": -1,
+  "은행": 0,
+  "자동차": 0,
+  "건설": 0,
+  "증권": 0,
+  "철강": 0,
+  "에너지화학": 0,
+  "운송": 0,
+  "2차전지": 1,
+  "바이오": 0,
+  "소프트웨어": 1,
+  "화장품": 0,
+  "헬스케어": 0,
+  "중공업": 0,
+  "기계장비": 0,
+  "미디어": 0,
+  "생활소비재": 0,
+  "방산": 0,
+  "조선": 0
+ },
+ "korea": "20261222 기준 코스피는 5166.58(-2.34%)로, 외국인 -10869억원, 기관 -611억원 순매도를 개인이 10440억원 순매수로 받아냈습니다. 코스닥(743.65, -2.05%)도 외국인 -1791억원, 기관 -997억원으로 수급이 약했습니다. 미국 반도체 약세, AI 칩 수출통제, 닛케이 반도체주 하락이 겹쳐 국내 반도체와 반도체 장비는 오늘도 상대적으로 불리하다고 봅니다. 반면 미국에서 수급이 실린 강세가 나온 2차전지(LIT)와 인터넷·AI 서비스(XLC)에 연결되는 국내 2차전지·소프트웨어는 상대적으로 낫다고 봅니다. 방산·조선은 핵잠 협의, KAI-보잉 계약 같은 재료와 한화오션 압수수색 같은 악재가 섞여 있어 중립으로 봅니다.",
+ "watch": [
+  "외국인 순매도가 이어지는지(전일 코스피 -10869억원)와 반도체 대형주 수급",
+  "미국 인플레이션 지표 발표(날짜 확인 못 함)와 연휴로 짧아진 미국 거래 주간",
+  "AI 칩 수출통제 법안의 트럼프 대통령 서명 여부와 엔비디아 등 반도체 반응",
+  "미국채 10년물 금리 5%대 안착 여부(현재 5.01%)",
+  "한미 15% 관세 합의 유지 협의와 핵추진 잠수함 실무 협의 일정",
+  "이란 전쟁·호르무즈 해협 공격 상황과 유가 흐름"
+ ],
+ "risks": [
+  "미국 선물 약세(나스닥100 선물 -0.36%) 속에 외국인 매도가 반도체에 집중될 수 있음",
+  "미국 금리 5%대 재진입으로 성장주와 고밸류 업종의 밸류에이션 부담",
+  "대법원장 탄핵을 둘러싼 국내 정치 불확실성(23일 대학 공동행동 예정)",
+  "중동 해상 공격이 커지면 유가와 운송·항공 업종이 크게 흔들릴 수 있음"
+ ],
+ "sources": [
+  "https://www.wsj.com/finance/stocks/stocks-climb-but-tech-is-mixed-5c69f012?mod=rss_markets_main",
+  "https://www.wsj.com/finance/stocks/u-s-stocks-up-as-ai-rebound-resumes-74a41b7a?mod=rss_markets_main",
+  "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html",
+  "https://www.marketwatch.com/story/anthropics-stock-heads-for-worst-day-since-ipo-as-nasdaq-100-inclusion-fails-to-provide-a-lift-3a2d2f85?mod=mw_rss_topstories",
+  "https://www.marketwatch.com/story/alphabets-stock-gets-a-much-needed-jolt-from-rapid-fire-ai-launches-e8eedc5c?mod=mw_rss_topstories",
+  "https://www.cnbc.com/2026/12/21/treasury-yields-holiday-shortened-week.html",
+  "https://www.wsj.com/finance/stocks/nikkei-falls-0-3-dragged-by-chip-related-stocks-66c1c548?mod=rss_markets_main",
+  "https://www.wsj.com/finance/investing/warning-signs-in-ai-debt-are-making-stock-investors-nervous-5a7c4515?mod=rss_markets_main",
+  "https://www.cnbc.com/2026/12/21/us-iran-war-trump-hormuz-rubio.html",
+  "https://www.cnbc.com/2026/12/21/christmas-tree-sales-holiday-spending-2026.html",
+  "https://www.yna.co.kr/view/AKR20261222092651004",
+  "https://www.yna.co.kr/view/AKR20261222081700003"
+ ]
+}
