@@ -1,0 +1,51 @@
+name: morning-brief
+on:
+  schedule:
+    - cron: '25 22 * * 0-4'   # 07:25 KST 월~금
+    - cron: '50 22 * * 0-4'   # 07:50 KST 재시도(실패했을 때)
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+concurrency: repo-write
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MODEL: claude-opus-5-5
+    steps:
+      - uses: actions/checkout@v4
+      - id: done
+        run: |
+          d=$(TZ=Asia/Seoul date +%F)
+          if [ -f "brief/$d.json" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; else echo "skip=0" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.done.outputs.skip == '0'
+        with: { node-version: 22 }
+      - if: steps.done.outputs.skip == '0'
+        run: node scripts/fetch-market.js && node scripts/fetch-news.js
+      - id: p
+        if: steps.done.outputs.skip == '0'
+        run: |
+          { echo 'text<<EOF_PROMPT'; cat scripts/prompt-morning.md; echo 'EOF_PROMPT'; } >> "$GITHUB_OUTPUT"
+      - if: steps.done.outputs.skip == '0'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: ${{ steps.p.outputs.text }}
+          claude_args: |
+            --model claude-opus-5-5
+            --permission-mode default
+            --allowedTools "Read,Write"
+            --max-turns 12
+      - if: steps.done.outputs.skip == '0'
+        run: node scripts/validate-brief.js
+      - if: steps.done.outputs.skip == '0'
+        run: |
+          git config user.name meviuslee
+          git config user.email meviuslee@users.noreply.github.com
+          git add brief brief-latest.json
+          git diff --cached --quiet || git commit -m "brief $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase && git push
