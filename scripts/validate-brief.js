@@ -16,7 +16,7 @@ for (const n of KR) if (![-1, 0, 1].includes(b.koreaBias[n])) fail(`koreaBias ${
 const cand = new Map(JSON.parse(fs.readFileSync('scripts/kr-candidates.json', 'utf8')).map((x) => [x.code, x.name]));
 const picks = [], pickWhy = {};
 for (const x of Array.isArray(b.picks) ? b.picks : []) { const c = String(x?.code ?? x); if (cand.has(c) && !picks.includes(c) && picks.length < 5) { picks.push(c); pickWhy[c] = String(x?.why || ''); } }
-b.picks = picks; b.pickWhy = pickWhy; delete b.focus;
+b.picks = picks; b.pickWhy = pickWhy; b.pickNames = Object.fromEntries(picks.map((c) => [c, cand.get(c)])); delete b.focus;
 const syms = new Set(market.etf.map((e) => e.sym));
 b.usSectors = (Array.isArray(b.usSectors) ? b.usSectors : []).filter((s) => s && syms.has(s.sym)).slice(0, 8)
   .map((s) => ({ sym: s.sym, view: String(s.view || ''), why: String(s.why || ''), korea: Array.isArray(s.korea) ? s.korea.map(String).slice(0, 6) : [] }));
