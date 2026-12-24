@@ -12,6 +12,7 @@ const str = (x, min = 1) => typeof x === 'string' && x.length >= min;
 for (const k of ['headline', 'summary', 'us', 'macro', 'korea']) if (!str(b[k], k === 'headline' ? 5 : 20)) fail(k);
 if (!b.koreaBias || typeof b.koreaBias !== 'object') fail('koreaBias');
 for (const n of KR) if (![-1, 0, 1].includes(b.koreaBias[n])) fail(`koreaBias ${n}`);
+b.focus = KR.includes(b.focus) && b.koreaBias[b.focus] === 1 ? b.focus : null;   // 유리(+1) 업종 하나만, 아니면 쉬는 날
 const syms = new Set(market.etf.map((e) => e.sym));
 b.usSectors = (Array.isArray(b.usSectors) ? b.usSectors : []).filter((s) => s && syms.has(s.sym)).slice(0, 8)
   .map((s) => ({ sym: s.sym, view: String(s.view || ''), why: String(s.why || ''), korea: Array.isArray(s.korea) ? s.korea.map(String).slice(0, 6) : [] }));
