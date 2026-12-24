@@ -20,7 +20,9 @@ jobs:
     env:
       MODEL: claude-opus-5-5
     steps:
+      # 요청한 순간이 아니라 지금의 main을 받는다(앞선 실행이 방금 만든 브리프를 보고 건너뛰게; 폰·PC가 동시에 깨워도 한 번만)
       - uses: actions/checkout@v4
+        with: { ref: main }
       - id: done
         run: |
           d=$(TZ=Asia/Seoul date +%F)
