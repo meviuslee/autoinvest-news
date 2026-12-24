@@ -3,7 +3,7 @@
 const fs = require('fs');
 const KR = ['반도체', '은행', '자동차', '건설', '증권', '철강', '에너지화학', '운송', '2차전지', '바이오', '소프트웨어', '화장품', '헬스케어', '중공업', '기계장비', '미디어', '생활소비재', '방산', '조선'];
 const US = ['기술', '반도체', '금융', '에너지', '헬스케어', '산업재', '방산', '임의소비재', '필수소비재', '유틸리티', '소재', '통신'];
-const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);   // KST-6시간: 06시 전 실행은 전날 저녁 분석으로 본다(예약이 자정을 넘겨 늦는 일이 잦음)
 const fail = (m) => { console.error('검사 실패:', m); process.exit(1); };
 let a; try { a = JSON.parse(fs.readFileSync('work/analysis.json', 'utf8')); } catch (e) { fail('JSON 아님: ' + e.message); }
 if (typeof a.summary !== 'string' || a.summary.length < 20) fail('summary');
