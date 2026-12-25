@@ -1,0 +1,498 @@
+{
+ "v": 1,
+ "day": "2026-12-25",
+ "generatedAt": "2026-12-25T16:04:03.834Z",
+ "model": "claude-opus-5-5",
+ "articles": 266,
+ "regions": {
+  "US": 43,
+  "KR": 223
+ },
+ "summary": "미·중이 무역 휴전을 6개월 연장하면서 크리스마스이브 짧은 장에서 미국 증시는 산타랠리 기대 속에 올랐다. 다만 트럼프 대통령이 반도체 수출통제 법안에 서명하겠다고 밝히자, 거부권을 기대하던 반도체주만 따로 약세를 보였다. 연준 추가 금리 인상 전망으로 달러는 올해 7.9% 올라 4년 만에 가장 큰 연간 상승률을 앞두고 있고 금리도 높은 수준을 유지하고 있어, 금리에 민감한 업종에는 부담이다. 국내에서는 트럼프 행정부가 한미 안보협의에 무역적자 문제를 얹는 등 통상 압박이 이어지고, AI를 이용한 해킹·개인정보 유출 사고가 잇따르면서 보안 수요가 부각됐다. 국제유가는 트럼프가 이란 문제에 신중한 태도를 보이며 혼조였지만, 페르시아만 해운 공격 위험은 여전하다.",
+ "sectors": {
+  "kr": [
+   {
+    "name": "반도체",
+    "score": -1,
+    "reason": "트럼프가 수출통제 법안 서명을 시사해 미국 반도체주가 약세였고, 트렌드포스가 내년 AI 서버 출하 증가율 전망을 28~29%로 낮췄다. 미·중 휴전 연장과 삼성전기 MLCC 투자는 일부 완충 요인이다.",
+    "risk": [
+     "미국 수출 통제",
+     "AI 서버 수요 둔화",
+     "대중 규제"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612251783i",
+     "https://www.yna.co.kr/view/AKR20261224164100003",
+     "https://www.wsj.com/finance/stocks/asian-equities-rise-on-hopes-for-trump-veto-of-u-s-chip-export-bill-e4089fc7?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "은행",
+    "score": 0,
+    "reason": "4대 금융지주가 포용금융 책임자를 두고 보안을 강화하는 조직개편을 했다. 정부의 포용금융 압박은 수익성에 소폭 부담이지만 이미 알려진 흐름이다.",
+    "risk": [
+     "포용금융 압박",
+     "정보보호 규제",
+     "공공기관 지방 이전"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261224174600002",
+     "https://www.yna.co.kr/view/AKR20261224150100002"
+    ]
+   },
+   {
+    "name": "자동차",
+    "score": 0,
+    "reason": "실적 부진에도 현대차그룹주는 로봇 기대감으로 올랐다. 반면 미국의 무역적자 압박과 중국 전기차 공세는 위험 요인이어서 효과가 엇갈린다.",
+    "risk": [
+     "미국 관세",
+     "중국 전기차 경쟁",
+     "한미 무역적자 압박"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612241063i",
+     "https://www.yna.co.kr/view/AKR20261224170500504",
+     "https://www.hankyung.com/article/202612240498g"
+    ]
+   },
+   {
+    "name": "건설",
+    "score": 0,
+    "reason": "서울 아파트 매수·매도 수급이 균형에 가까워지고 강남3구 약세가 이어진다. 현대건설 반포 분양 같은 개별 호재는 있지만 업종 전체로는 중립이다.",
+    "risk": [
+     "부동산 규제",
+     "주택가격 약세"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261224133300003",
+     "https://www.yna.co.kr/view/AKR20261224150300003"
+    ]
+   },
+   {
+    "name": "증권",
+    "score": 0,
+    "reason": "AI 투자 서비스로 증권사 수수료가 늘었다는 보도가 있다. 반면 국민연금의 국내주식 투자한도 축소와 외국인 수급 변동성은 거래대금에 부담이다.",
+    "risk": [
+     "국민연금 수급",
+     "개인정보 유출"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/2026122521567",
+     "https://www.hankyung.com/article/2026122416391",
+     "https://www.hankyung.com/article/202612238529i"
+    ]
+   },
+   {
+    "name": "철강",
+    "score": 0,
+    "reason": "철강에 직접 관련된 뉴스는 없다. 미·중 휴전 연장은 중립에서 소폭 긍정적이다.",
+    "risk": [
+     "미국 관세"
+    ],
+    "sources": []
+   },
+   {
+    "name": "에너지화학",
+    "score": 0,
+    "reason": "정부가 석유 최고가격제를 단계적으로 끝낼 방침이어서 정유사 마진 정상화가 기대된다. 다만 유가 혼조와 중동 위험이 엇갈린다.",
+    "risk": [
+     "석유 가격 규제",
+     "중동 지정학"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261224116100003",
+     "https://www.yna.co.kr/view/AKR20261225006100072"
+    ]
+   },
+   {
+    "name": "운송",
+    "score": 0,
+    "reason": "페르시아만 해운 공격 위험과 진도 화물선 충돌 사고는 개별 이슈이고, 유가 혼조로 비용 영향은 제한적이다.",
+    "risk": [
+     "중동 해운 리스크",
+     "유가"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/commodities-futures/oil-mixed-as-u-s-signals-no-immediate-action-on-iran-a5928132?mod=rss_markets_main",
+     "https://www.yna.co.kr/view/AKR20261225047900054"
+    ]
+   },
+   {
+    "name": "2차전지",
+    "score": 1,
+    "reason": "리튬 가격 바닥론과 내년 중국 배터리 생산 회복 기대가 나오고, 유럽 연간 전기차 판매가 처음 300만 대를 넘었다.",
+    "risk": [
+     "미국 보조금 정책",
+     "중국 경쟁"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261224158800008",
+     "https://www.yna.co.kr/view/AKR20261224138100003"
+    ]
+   },
+   {
+    "name": "바이오",
+    "score": 0,
+    "reason": "다임바이오-릴리 협력 같은 개별 호재와 루닛 블록딜 급락이 엇갈린다. 업종 전반에 영향을 줄 정책 뉴스는 없다.",
+    "risk": [
+     "미국 약가 정책"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612241107i",
+     "https://www.hankyung.com/article/202612240843i"
+    ]
+   },
+   {
+    "name": "소프트웨어",
+    "score": 1,
+    "reason": "관세청·네이버클라우드·서울대병원 등 해킹이 잇따르고 사이버보험료가 급증해 보안 소프트웨어 수요가 부각된다. 정부도 '모두의AI'로 국산 AI를 독려하고 있다. 다만 네이버클라우드 침해는 개별 악재다.",
+    "risk": [
+     "개인정보 규제",
+     "해킹 사고 책임"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261225038052002",
+     "https://www.yna.co.kr/view/AKR20261224157700002",
+     "https://www.hankyung.com/article/202612241082i"
+    ]
+   },
+   {
+    "name": "화장품",
+    "score": 0,
+    "reason": "관련 뉴스가 없다. 중국의 기업 해외송금 규제 완화는 간접적인 영향에 그친다.",
+    "risk": [
+     "중국 소비"
+    ],
+    "sources": []
+   },
+   {
+    "name": "헬스케어",
+    "score": 0,
+    "reason": "네이버의 헬스케어 확대와 서울대병원 개인정보 유출 등 개별 이슈만 있고 업종 전반에 영향을 줄 뉴스는 없다.",
+    "risk": [
+     "의료정보 보안"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/2026122414271",
+     "https://www.yna.co.kr/view/AKR20261224170700002"
+    ]
+   },
+   {
+    "name": "중공업",
+    "score": 0,
+    "reason": "'조방원' 주도주가 올해 조정을 받았다는 평가가 있다. 한미 원자력 협력 재개는 긍정적이지만 무역적자 압박 변수가 있다.",
+    "risk": [
+     "한미 통상 압박"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/2026122523741",
+     "https://www.yna.co.kr/view/AKR20261224170500504"
+    ]
+   },
+   {
+    "name": "기계장비",
+    "score": 1,
+    "reason": "피지컬AI·로봇 밸류체인이 테마로 강세이고, 삼성·현대차 로봇 동맹과 CES 2027 로봇 기대감이 있다.",
+    "risk": [
+     "테마 과열"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/2026122373096",
+     "https://www.hankyung.com/article/2026122497156",
+     "https://www.hankyung.com/article/202612240815i"
+    ]
+   },
+   {
+    "name": "미디어",
+    "score": 0,
+    "reason": "e스포츠 구단 재정난 등 개별 이슈만 있다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "생활소비재",
+    "score": 0,
+    "reason": "연말 '나를 위한 소비'와 고물가 속 실속 소비가 섞여 있고, 이상고온으로 겨울의류 수요가 부진하다. 구제역 추가 발생은 제한적 변수다.",
+    "risk": [
+     "고물가",
+     "이상기후"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261224132900030",
+     "https://www.hankyung.com/article/2026122523101"
+    ]
+   },
+   {
+    "name": "방산",
+    "score": 0,
+    "reason": "에스토니아 K9 인수 완료는 이미 알려진 계약의 마무리이고, 방산 주도주는 올해 조정을 받았다.",
+    "risk": [
+     "수출 계약 지연"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261225030900704",
+     "https://www.hankyung.com/article/2026122523741"
+    ]
+   },
+   {
+    "name": "조선",
+    "score": 0,
+    "reason": "한미 핵잠·원자력 협력 재개 합의는 긍정적이지만, 트럼프의 무역적자 문제 제기로 협의 불확실성이 있고 지난주 정상회담에서 이미 알려진 내용이다.",
+    "risk": [
+     "한미 통상 압박",
+     "핵잠 협의 지연"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261224170500504"
+    ]
+   }
+  ],
+  "us": [
+   {
+    "name": "기술",
+    "score": 0,
+    "reason": "AI주 반등과 앤트로픽 강세, 미·중 휴전 연장은 긍정적이다. 반면 높은 금리와 AI 서버 출하 전망 하향, 메타 글래스 차질이 엇갈린다.",
+    "risk": [
+     "금리 인상",
+     "AI 투자 둔화"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612251663i",
+     "https://www.wsj.com/finance/stocks/trade-truce-helps-extend-stock-rally-7bc092bb?mod=rss_markets_main",
+     "https://www.yna.co.kr/view/AKR20261224164100003"
+    ]
+   },
+   {
+    "name": "반도체",
+    "score": -1,
+    "reason": "트럼프가 반도체 수출통제 법안 서명을 시사해 시장 상승 속에서도 반도체주만 약세였다. 대중 매출 비중이 큰 기업에 부담이다.",
+    "risk": [
+     "수출 통제",
+     "대중 규제"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612251685i",
+     "https://www.hankyung.com/article/2026122517667",
+     "https://www.wsj.com/finance/stocks/asian-equities-rise-on-hopes-for-trump-veto-of-u-s-chip-export-bill-e4089fc7?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "금융",
+    "score": 0,
+    "reason": "고금리 유지는 순이자마진에 우호적이다. 다만 프리미엄 카드 경쟁에 따른 비용 부담(아메리칸 익스프레스)과 헤지펀드 손실이 엇갈린다.",
+    "risk": [
+     "금리 변동성",
+     "카드 경쟁"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/the-premium-card-war-is-coming-with-a-steep-price-tag-for-american-express-f94a3bf5?mod=rss_markets_main",
+     "https://www.wsj.com/finance/investing/this-years-market-swings-were-so-wild-that-even-weatherproof-hedge-funds-were-hit-2ec096bf?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "에너지",
+    "score": 0,
+    "reason": "트럼프의 대이란 신중론으로 군사 긴장은 완화됐지만 페르시아만 해운 위험은 남아 있다. 천연가스는 온화한 날씨 전망으로 하락해 방향이 엇갈린다.",
+    "risk": [
+     "중동 지정학",
+     "이란 제재"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/commodities-futures/oil-mixed-as-u-s-signals-no-immediate-action-on-iran-a5928132?mod=rss_markets_main",
+     "https://www.wsj.com/finance/commodities-futures/u-s-natural-gas-futures-lower-on-weather-outlook-c7b94bd7?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "헬스케어",
+    "score": 0,
+    "reason": "업종 전반에 영향을 줄 정책 뉴스가 없다.",
+    "risk": [
+     "약가 정책"
+    ],
+    "sources": []
+   },
+   {
+    "name": "산업재",
+    "score": 0,
+    "reason": "AI 인프라·전력 투자(SpaceX 지출) 기대와 버크셔의 델타 지분 확대는 긍정적이다. 다만 고금리 부담이 있다.",
+    "risk": [
+     "금리",
+     "관세"
+    ],
+    "sources": [
+     "https://www.marketwatch.com/story/spacex-stands-to-be-the-biggest-contributor-to-the-ai-buildout-and-these-stocks-could-benefit-1d919c16?mod=mw_rss_topstories",
+     "https://www.cnbc.com/2026/12/20/new-berkshire-buys-push-its-delta-stake-above-10percent.html"
+    ]
+   },
+   {
+    "name": "방산",
+    "score": 0,
+    "reason": "중동 긴장이 완화되는 흐름이고, 직접 관련된 정책 뉴스는 없다.",
+    "risk": [
+     "국방예산"
+    ],
+    "sources": []
+   },
+   {
+    "name": "임의소비재",
+    "score": 0,
+    "reason": "고급 호텔의 가격 결정력과 연말 소비는 긍정적이다. 반면 고금리와 이상고온에 따른 의류 할인 압박이 엇갈린다.",
+    "risk": [
+     "금리",
+     "관세"
+    ],
+    "sources": [
+     "https://www.wsj.com/real-estate/commercial/your-1-000-a-night-hotel-bill-is-the-stock-markets-new-winning-trade-ddb653b9?mod=rss_markets_main",
+     "https://www.hankyung.com/article/2026122523091"
+    ]
+   },
+   {
+    "name": "필수소비재",
+    "score": 0,
+    "reason": "알트리아·JT의 임페리얼 브랜즈 인수 진전과 월마트·크로거의 안도 흐름은 개별 이슈다.",
+    "risk": [],
+    "sources": [
+     "https://www.wsj.com/business/imperial-brands-signals-support-for-altria-japan-tobaccos-38-5-billion-bid-proposal-2cf83c7e?mod=rss_markets_main",
+     "https://www.hankyung.com/article/202612241236i"
+    ]
+   },
+   {
+    "name": "유틸리티",
+    "score": 0,
+    "reason": "AI 전력 수요 기대(SpaceX 투자)는 긍정적이지만 연준 금리 인상 전망과 높은 국채금리가 부담이어서 상쇄된다.",
+    "risk": [
+     "금리 인상"
+    ],
+    "sources": [
+     "https://www.marketwatch.com/story/spacex-stands-to-be-the-biggest-contributor-to-the-ai-buildout-and-these-stocks-could-benefit-1d919c16?mod=mw_rss_topstories",
+     "https://www.yna.co.kr/view/AKR20261225016900009"
+    ]
+   },
+   {
+    "name": "소재",
+    "score": 0,
+    "reason": "구리가 1년 내 최저 수준이고 달러가 강세지만 금·은은 올라 엇갈린다.",
+    "risk": [
+     "달러 강세",
+     "원자재 가격"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html",
+     "https://www.wsj.com/finance/commodities-futures/gold-falls-prices-may-remain-weighed-by-elevated-yields-caa2030b?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "통신",
+    "score": 0,
+    "reason": "업종 전반에 영향을 줄 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   }
+  ]
+ },
+ "policy": [
+  {
+   "title": "미국 반도체 수출통제 법안 서명 시사",
+   "impact": "거부권 기대가 꺾이며 미국 반도체주가 약세였다. 대중 매출 비중이 큰 국내 메모리·장비주에도 부담이다.",
+   "sectors": [
+    "국내 반도체",
+    "미국 반도체",
+    "미국 기술"
+   ],
+   "sources": [
+    "https://www.hankyung.com/article/202612251783i",
+    "https://www.hankyung.com/article/202612251685i",
+    "https://www.wsj.com/finance/stocks/asian-equities-rise-on-hopes-for-trump-veto-of-u-s-chip-export-bill-e4089fc7?mod=rss_markets_main"
+   ]
+  },
+  {
+   "title": "미·중 무역 휴전 6개월 연장",
+   "impact": "관세 재격화 위험을 여름까지 미뤄 위험자산 전반, 특히 수출주와 소비재에 우호적이다. 다만 대체로 예상된 결과다.",
+   "sectors": [
+    "미국 기술",
+    "미국 임의소비재",
+    "국내 자동차",
+    "국내 철강"
+   ],
+   "sources": [
+    "https://www.wsj.com/finance/stocks/stock-futures-edge-higher-after-u-s-china-extend-trade-truce-4728ffc4?mod=rss_markets_main",
+    "https://www.wsj.com/finance/stocks/u-s-stocks-climb-as-santa-rally-window-opens-1151efde?mod=rss_markets_main"
+   ]
+  },
+  {
+   "title": "연준 추가 금리 인상 전망과 달러 강세",
+   "impact": "달러가 4년 만에 최대 연간 상승률을 앞두고 있다. 고금리는 유틸리티·성장주에 부담이고 은행 마진에는 우호적이다.",
+   "sectors": [
+    "미국 유틸리티",
+    "미국 기술",
+    "미국 금융"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261225016900009",
+    "https://www.wsj.com/finance/currencies/asian-currencies-consolidate-but-fed-rate-hike-prospects-may-weigh-88f7c4f2?mod=rss_markets_main"
+   ]
+  },
+  {
+   "title": "트럼프 행정부의 대한 무역적자 압박",
+   "impact": "한미 안보협의(핵잠·원자력)에 무역적자 문제가 걸려 자동차·조선·중공업의 통상 불확실성이 커졌다.",
+   "sectors": [
+    "국내 자동차",
+    "국내 조선",
+    "국내 중공업"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261224170500504",
+    "https://www.yna.co.kr/view/AKR20261224163600001"
+   ]
+  },
+  {
+   "title": "트럼프 대이란 군사행동 신중론",
+   "impact": "유가 급등 위험이 완화됐지만 페르시아만 해운 공격 위험은 지속돼 에너지·운송에 엇갈린 영향을 준다.",
+   "sectors": [
+    "미국 에너지",
+    "국내 에너지화학",
+    "국내 운송"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261225006100072",
+    "https://www.wsj.com/finance/commodities-futures/oil-mixed-as-u-s-signals-no-immediate-action-on-iran-a5928132?mod=rss_markets_main"
+   ]
+  },
+  {
+   "title": "국내 석유 최고가격제 단계적 종료",
+   "impact": "2주 추가 동결 뒤 종료 수순이어서, 정유사 판매 마진 정상화에 긍정적이다.",
+   "sectors": [
+    "국내 에너지화학"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261224116100003"
+   ]
+  },
+  {
+   "title": "AI 해킹 확산과 공공·민간 정보유출",
+   "impact": "관세청·네이버클라우드·서울대병원 유출로 보안 투자와 규제 강화가 예상된다. 보안 소프트웨어에는 호재이고, 피해 기업과 금융권에는 비용 부담이다.",
+   "sectors": [
+    "국내 소프트웨어",
+    "국내 은행",
+    "미국 기술"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261225038052002",
+    "https://www.yna.co.kr/view/AKR20261225061400017",
+    "https://www.cnbc.com/2026/12/24/ai-thats-weaponized-makes-cybersecurity-2027s-top-play-heitzmann-.html"
+   ]
+  },
+  {
+   "title": "국민연금 국내주식 투자한도 축소",
+   "impact": "하락장이 길어지자 국민연금이 국내주식 투자한도를 줄여 코스피 수급과 증권업에 부담이다.",
+   "sectors": [
+    "국내 증권",
+    "국내 반도체"
+   ],
+   "sources": [
+    "https://www.hankyung.com/article/2026122416391",
+    "https://www.hankyung.com/article/2026122416421"
+   ]
+  }
+ ]
+}
