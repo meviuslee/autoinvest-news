@@ -1,0 +1,449 @@
+{
+ "v": 1,
+ "day": "2026-12-28",
+ "generatedAt": "2026-12-27T22:28:47.914Z",
+ "model": "claude-opus-5-5",
+ "articles": 148,
+ "regions": {
+  "US": 28,
+  "KR": 120
+ },
+ "summary": "연말 주말이라 시장에 직접 영향을 줄 큰 뉴스가 적었다. 미국에서는 '산타 랠리' 기대가 반도체 수출 통제 우려에 부딪히고 VIX 30대 등 변동성 경계가 이어졌으며, 월가는 2027년 주도주로 AI 대형주를 꼽고 있다. 지정학적으로는 미국의 쿠바 타격 가능성과 이란의 핵 활동 강화·사찰 거부로 긴장이 높아졌다. 국내에서는 서울 아파트값 상승폭이 4개월 연속 줄고 하락 전망이 크게 늘었는데, 대통령이 '경착륙해도 시장 개입은 않겠다'고 밝혀 부동산·건설에 부담이다. 한은은 물가가 상당 기간 목표를 웃돌 것으로 봐 금리 인하 기대가 약하고, 제조업 1분기 경기전망 하락과 대법원장 탄핵을 둘러싼 정쟁, 연이은 해킹 사고가 부담 요인이다.",
+ "sectors": {
+  "kr": [
+   {
+    "name": "반도체",
+    "score": 0,
+    "reason": "반도체 호황 덕에 내년 1분기에도 수출 개선 흐름이 이어질 전망이지만 이미 알려진 내용이다. 미국의 칩 수출 통제 우려와 삼성전자 DS 협력사 해킹이 상쇄 요인이다.",
+    "risk": [
+     "미국 수출 통제",
+     "보안 사고"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227017500003",
+     "https://www.cnbc.com/investingclub/2026/12/27/santa-claus-rally-hopes-collide-with-chip-export-concerns-how-were-positioning-our-portfolio.html",
+     "https://www.yna.co.kr/view/AKR20261227055200001"
+    ]
+   },
+   {
+    "name": "은행",
+    "score": 0,
+    "reason": "금감원이 4대 금융지주 은행장 선임을 집중 점검하는 등 지배구조 규제 부담이 있다. 반면 한은의 매파적 금리 기조는 순이자마진(NIM)에 우호적이라 영향이 엇갈린다.",
+    "risk": [
+     "금융당국 지배구조 점검",
+     "부동산 경착륙"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227034100002",
+     "https://www.yna.co.kr/view/AKR20261226048700002",
+     "https://www.yna.co.kr/view/AKR20261226044700002"
+    ]
+   },
+   {
+    "name": "자동차",
+    "score": 0,
+    "reason": "중국 자동차의 모방 디자인 공세가 서구 업체에 부담이지만, 국내 완성차에 주는 영향은 간접적이다. 자율주행 실증 확대는 소규모 재료에 그친다.",
+    "risk": [
+     "중국 경쟁 심화"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/27/autos-china-copycat-cars-byd-jlr-evs.html",
+     "https://www.yna.co.kr/view/AKR20261225024900003"
+    ]
+   },
+   {
+    "name": "건설",
+    "score": -1,
+    "reason": "서울 아파트값 상승폭이 4개월째 줄고 하락 전망이 크게 늘었다. 대통령이 경착륙해도 개입하지 않겠다고 밝혀 주택경기 부양 기대가 낮아졌다.",
+    "risk": [
+     "주택가격 하락",
+     "정부 부양책 부재"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227031600003",
+     "https://www.yna.co.kr/view/AKR20261227055000001"
+    ]
+   },
+   {
+    "name": "증권",
+    "score": 0,
+    "reason": "코인베이스 해킹과 국내 가상자산 거래소 해킹 협박 등 보안 이슈가 있지만 증권업에 직접 주는 영향은 제한적이다.",
+    "risk": [
+     "가상자산 보안",
+     "정치 불확실성"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227026900002",
+     "https://www.yna.co.kr/view/AKR20261224146500002"
+    ]
+   },
+   {
+    "name": "철강",
+    "score": 0,
+    "reason": "관련 뉴스가 없다. 제조업 경기전망 하락은 업종 전반의 일반적 부담 요인이다.",
+    "risk": [
+     "내수 부진"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227024900003"
+    ]
+   },
+   {
+    "name": "에너지화학",
+    "score": 0,
+    "reason": "원자잿값 상승과 중동 긴장이 거론되지만, 정제·화학 마진에 미치는 방향성은 불분명하다.",
+    "risk": [
+     "원자재 가격",
+     "중동 지정학"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227024900003",
+     "https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html"
+    ]
+   },
+   {
+    "name": "운송",
+    "score": 0,
+    "reason": "철도화물 반등과 무안공항 폐쇄 장기화 등 소규모 이슈뿐이다.",
+    "risk": [],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227025100063",
+     "https://www.yna.co.kr/view/AKR20261224081000054"
+    ]
+   },
+   {
+    "name": "2차전지",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "바이오",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "소프트웨어",
+    "score": 0,
+    "reason": "정부의 공공기관 민간 SW 도입 지원은 호재지만, 네이버클라우드 해킹으로 공공 고객 200여 곳이 영향을 받는 등 보안 사고가 겹쳐 영향이 엇갈린다.",
+    "risk": [
+     "보안 사고",
+     "공공 클라우드 신뢰"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261224171700530",
+     "https://www.yna.co.kr/view/AKR20261227029200017",
+     "https://www.yna.co.kr/view/AKR20261227055700017"
+    ]
+   },
+   {
+    "name": "화장품",
+    "score": 0,
+    "reason": "LG생활건강 한정판 출시 정도뿐이라 의미 있는 재료가 없다.",
+    "risk": [],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227018800030"
+    ]
+   },
+   {
+    "name": "헬스케어",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "중공업",
+    "score": 0,
+    "reason": "대통령이 핵잠 건조 의지를 밝혔지만 장기 과제라 1~3개월 영향은 제한적이다.",
+    "risk": [
+     "정책 일정 불확실"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227050400001"
+    ]
+   },
+   {
+    "name": "기계장비",
+    "score": 0,
+    "reason": "피지컬 AI 로봇 협의체 출범 등 지역 단위 이슈뿐이다. 제조업 경기전망 하락은 부담이다.",
+    "risk": [
+     "제조업 투자 위축"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227037800053",
+     "https://www.yna.co.kr/view/AKR20261227024900003"
+    ]
+   },
+   {
+    "name": "미디어",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "생활소비재",
+    "score": -1,
+    "reason": "연말 특수가 사라지고 내수 부진으로 새해 경기전망이 악화됐다. 오리온 해킹 등 개별 악재도 있다.",
+    "risk": [
+     "내수 부진",
+     "원자재 가격 상승"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227028200003",
+     "https://www.yna.co.kr/view/AKR20261227024900003",
+     "https://www.yna.co.kr/view/AKR20261227016300030"
+    ]
+   },
+   {
+    "name": "방산",
+    "score": 1,
+    "reason": "대통령이 핵잠을 2030년대 중반까지 건조해야 한다고 밝혔다. 미국의 쿠바 타격 가능성과 이란 핵 긴장이 겹쳐 방산 수요 기대가 이어진다.",
+    "risk": [
+     "지정학",
+     "국방 예산 정책"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227050400001",
+     "https://www.cnbc.com/2026/12/26/us-cuba-navy-warship.html",
+     "https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html"
+    ]
+   },
+   {
+    "name": "조선",
+    "score": 1,
+    "reason": "대통령이 핵잠 건조 일정을 구체적으로 언급해 군함·잠수함 건조 기대가 커졌다.",
+    "risk": [
+     "핵연료 협상",
+     "사업 일정 지연"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227050400001"
+    ]
+   }
+  ],
+  "us": [
+   {
+    "name": "기술",
+    "score": 0,
+    "reason": "월가는 2027년 주도주로 아마존·알파벳·오라클 등 AI 대형주를 꼽지만 이미 컨센서스다. 반도체 수출 통제 우려와 높은 변동성이 상쇄 요인이다.",
+    "risk": [
+     "수출 통제",
+     "AI 밸류에이션"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/stocks/forget-the-magnificent-seven-wall-street-crowns-ai-giants-as-techs-2027-champs-c7199826?mod=rss_markets_main",
+     "https://www.wsj.com/articles/megacap-tech-stocks-are-back-on-top-just-dont-call-them-the-magnificent-seven-3b40554e?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "반도체",
+    "score": -1,
+    "reason": "연말 랠리 기대가 칩 수출 통제 우려에 부딪혀 기술주 밖에서 기회를 찾자는 의견이 나온다.",
+    "risk": [
+     "수출 통제",
+     "대중국 규제"
+    ],
+    "sources": [
+     "https://www.cnbc.com/investingclub/2026/12/27/santa-claus-rally-hopes-collide-with-chip-export-concerns-how-were-positioning-our-portfolio.html"
+    ]
+   },
+   {
+    "name": "금융",
+    "score": 0,
+    "reason": "코인베이스 해킹, 사모신용 확장, 버크셔 지배구조 이슈 등이 있지만 업종 전체로 보면 중립이다.",
+    "risk": [
+     "사모신용 리스크",
+     "사이버 보안"
+    ],
+    "sources": [
+     "https://www.yna.co.kr/view/AKR20261227026900002",
+     "https://www.wsj.com/finance/investing/private-credit-wants-to-back-cult-movies-garbage-trucks-and-whiskey-3c9d989e?mod=rss_markets_main",
+     "https://www.cnbc.com/2026/12/26/buffetts-children-remain-in-control-at-berkshire-for-now.html"
+    ]
+   },
+   {
+    "name": "에너지",
+    "score": 0,
+    "reason": "이란이 핵 활동 강화와 사찰 거부를 밝혀 중동 긴장이 높지만 아직은 발언 수준이다. 유가에 주는 직접 충격은 불확실하다.",
+    "risk": [
+     "이란 지정학",
+     "제재"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html"
+    ]
+   },
+   {
+    "name": "헬스케어",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "산업재",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "방산",
+    "score": 1,
+    "reason": "쿠바 인근에 미 해군 자산이 집결하며 타격 가능성이 거론되고, 이란 핵 긴장도 높아져 방산 수요 기대가 이어진다.",
+    "risk": [
+     "군사 충돌",
+     "지정학"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/26/us-cuba-navy-warship.html",
+     "https://www.yna.co.kr/view/AKR20261227031300704",
+     "https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html"
+    ]
+   },
+   {
+    "name": "임의소비재",
+    "score": 0,
+    "reason": "중국산 모방차 공세로 서구 완성차가 압박받고 명품 신상품 수요는 약하다. 다만 아마존 등 대형주 기대가 있어 영향이 엇갈린다.",
+    "risk": [
+     "중국 경쟁"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/27/autos-china-copycat-cars-byd-jlr-evs.html",
+     "https://www.wsj.com/finance/investing/luxurys-hottest-growth-trend-is-off-limits-to-investors-27da6fdb?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "필수소비재",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "유틸리티",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "소재",
+    "score": 0,
+    "reason": "관련 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   },
+   {
+    "name": "통신",
+    "score": 0,
+    "reason": "알파벳 등 AI 대형주 기대가 있지만 이미 반영된 컨센서스다.",
+    "risk": [],
+    "sources": [
+     "https://www.wsj.com/finance/stocks/forget-the-magnificent-seven-wall-street-crowns-ai-giants-as-techs-2027-champs-c7199826?mod=rss_markets_main"
+    ]
+   }
+  ]
+ },
+ "policy": [
+  {
+   "title": "미국 반도체 수출 통제 우려",
+   "impact": "연말 랠리 기대를 꺾는 요인이다. 미국 반도체·기술주에 부담이고, 중국 노출이 있는 국내 메모리 업체에도 간접 위험이 된다.",
+   "sectors": [
+    "미국 반도체",
+    "미국 기술",
+    "국내 반도체"
+   ],
+   "sources": [
+    "https://www.cnbc.com/investingclub/2026/12/27/santa-claus-rally-hopes-collide-with-chip-export-concerns-how-were-positioning-our-portfolio.html"
+   ]
+  },
+  {
+   "title": "미국의 쿠바 군사 타격 가능성",
+   "impact": "미군 자산이 쿠바 주변에 집결해 지정학 긴장이 커졌다. 방산에는 우호적이고 위험자산 심리에는 부담이다.",
+   "sectors": [
+    "미국 방산",
+    "국내 방산"
+   ],
+   "sources": [
+    "https://www.cnbc.com/2026/12/26/us-cuba-navy-warship.html",
+    "https://www.yna.co.kr/view/AKR20261227031300704"
+   ]
+  },
+  {
+   "title": "이란 핵 활동 강화·사찰 거부",
+   "impact": "중동 긴장과 제재 강화 가능성으로 유가 변동성이 커질 수 있다. 에너지·방산에 우호적이고 정유·운송 원가에는 위험 요인이다.",
+   "sectors": [
+    "미국 에너지",
+    "미국 방산",
+    "국내 에너지화학"
+   ],
+   "sources": [
+    "https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html"
+   ]
+  },
+  {
+   "title": "정부의 주택시장 불개입 방침",
+   "impact": "서울 집값 하락 전망이 커지는데도 대통령이 경착륙 시에도 개입하지 않겠다고 밝혀 건설과 주택금융에 부담이다.",
+   "sectors": [
+    "국내 건설",
+    "국내 은행"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261227055000001",
+    "https://www.yna.co.kr/view/AKR20261227031600003"
+   ]
+  },
+  {
+   "title": "한은 금리 경로: 물가 목표 상회 지속",
+   "impact": "물가가 상당 기간 목표를 웃돌 것으로 전망돼 금리 인하 기대가 약하다. 은행 마진에는 우호적이고 성장주·부동산에는 부담이다.",
+   "sectors": [
+    "국내 은행",
+    "국내 건설",
+    "국내 증권"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261226048700002"
+   ]
+  },
+  {
+   "title": "핵추진잠수함 건조 추진",
+   "impact": "대통령이 2030년대 중반까지 핵잠 건조 필요성을 밝혀 조선·방산의 중장기 수주 기대를 지지한다.",
+   "sectors": [
+    "국내 조선",
+    "국내 방산",
+    "국내 중공업"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261227050400001"
+   ]
+  },
+  {
+   "title": "금융당국의 은행 지배구조 점검",
+   "impact": "4대 금융지주 은행장 선임 절차를 집중 점검해 은행주 지배구조 불확실성이 커진다.",
+   "sectors": [
+    "국내 은행"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261227034100002"
+   ]
+  },
+  {
+   "title": "대법원장 탄핵 정국과 필리버스터",
+   "impact": "여야 대치로 일몰법안 처리가 지연되는 등 입법 불확실성이 커져 국내 증시 전반의 정책 위험 프리미엄을 높인다.",
+   "sectors": [
+    "국내 증권",
+    "국내 은행"
+   ],
+   "sources": [
+    "https://www.yna.co.kr/view/AKR20261227031700001",
+    "https://www.yna.co.kr/view/AKR20261227041500001"
+   ]
+  }
+ ]
+}
