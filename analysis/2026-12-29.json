@@ -1,0 +1,532 @@
+{
+ "v": 1,
+ "day": "2026-12-29",
+ "generatedAt": "2026-12-28T23:19:24.241Z",
+ "model": "claude-opus-5-5",
+ "articles": 535,
+ "regions": {
+  "US": 107,
+  "KR": 428
+ },
+ "summary": "미 의회가 만장일치로 통과시킨 대중국 AI 반도체 수출통제 강화법이 트럼프 대통령의 '서명도 거부권도 없는' 방식으로 1월 발효 수순에 들어갔다. 이 여파로 나스닥과 반도체주가 약세를 보였고, 코스피는 삼성전자·SK하이닉스 하락에 2% 넘게 떨어졌다. 같은 날 미국의 쿠바 군사시설 공습으로 달러가 강세를 보이며 원·달러 환율이 1340원을 넘었다. 다만 공습이 제한적이었다는 평가에 유가는 오히려 하락했고 시장 충격도 크지 않았다. 트럼프는 연준을 '최대의 적'이라 부르며 금리 인하를 압박했지만 시장은 연준의 긴축 기조가 이어질 것으로 보고 있다. 국내에서는 반도체 외 바이오·로봇·방산 등 비반도체 업종으로 순환매가 나타났고, 내수 체감경기 악화와 1월 캐나다산 자동차 관세 50% 인상 가능성이 추가 변수다.",
+ "sectors": {
+  "kr": [
+   {
+    "name": "반도체",
+    "score": -1,
+    "reason": "미국의 대중 반도체 수출통제법 발효가 확정되며 삼성전자·SK하이닉스가 급락했고, 중국 보복과 대만 리스크도 함께 부각됐다. 증권사들이 삼성전자 목표가를 내려 잡는 등 실적 정점 논란도 이어지고 있다. 다만 비관론이 과도하다는 분석도 있어 -1로 매겼다.",
+    "risk": [
+     "미 수출통제",
+     "중국 보복",
+     "대만 지정학"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612286987i",
+     "https://www.fnnews.com/news/202612281553229969",
+     "https://view.asiae.co.kr/article/2026122810452795843"
+    ]
+   },
+   {
+    "name": "은행",
+    "score": 0,
+    "reason": "외환스와프 연장, 보금자리론 금리 동결, 생산적 금융 확대 등 중립적 소식이 많다. 중소기업 자금난과 개인정보 유출 같은 부담 요인도 있어 방향성은 뚜렷하지 않다.",
+    "risk": [
+     "중소기업 부실",
+     "개인정보 유출 제재",
+     "한은 세종 이전 논란"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612281216427689",
+     "https://www.hankyung.com/article/202612286342i"
+    ]
+   },
+   {
+    "name": "자동차",
+    "score": 0,
+    "reason": "현대차의 4분기 실적 부진이 예상되지만 SDV·로봇 등 미래 가치가 부각되고 있다. 원화 약세는 수출에 우호적이다. 미국의 캐나다산 차 관세 인상은 국내 업체에 상대적으로 중립 또는 약간 우호적이어서 0으로 판단했다.",
+    "risk": [
+     "미국 관세",
+     "원자재 가격",
+     "실적 부진"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612280834164310",
+     "https://www.cnbc.com/2026/12/28/trump-canada-auto-tariffs-jan-1.html"
+    ]
+   },
+   {
+    "name": "건설",
+    "score": 0,
+    "reason": "건설업 고용 감소 등 구조적 부진 통계 외에 새로운 정책 촉매는 없다.",
+    "risk": [
+     "고금리",
+     "내수 부진"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612281003369807"
+    ]
+   },
+   {
+    "name": "증권",
+    "score": 0,
+    "reason": "코스피 급락과 개인 대규모 순매도로 거래 여건은 약하다. 반면 주가 누르기 방지법 후속 TF 등 자본시장 제도 개선은 중장기 호재여서 상쇄된다.",
+    "risk": [
+     "증시 변동성",
+     "거래대금 감소"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026122815494349554",
+     "https://www.fnnews.com/news/202612281026282302"
+    ]
+   },
+   {
+    "name": "철강",
+    "score": 0,
+    "reason": "고려아연 경영권 분쟁에서 법원이 가처분을 기각한 것은 개별 이슈다. 중국의 저가 수출 우려는 이미 알려진 재료다.",
+    "risk": [
+     "중국 덤핑",
+     "경영권 분쟁"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026122821221099823"
+    ]
+   },
+   {
+    "name": "에너지화학",
+    "score": 0,
+    "reason": "SAF 혼합 의무비율이 2030년 3%로 로드맵 하단에서 확정돼 정유사 부담이 다소 줄었다. 다만 유가 하락과 배출권 제도 변화 등은 중립적이다.",
+    "risk": [
+     "유가 하락",
+     "탄소 규제"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612281042116572",
+     "https://www.fnnews.com/news/202612281615311174"
+    ]
+   },
+   {
+    "name": "운송",
+    "score": 0,
+    "reason": "CJ대한통운이 컨센서스를 웃도는 가이던스를 냈지만, 달러 강세는 항공사 비용 부담이다. 서로 엇갈려 0으로 봤다.",
+    "risk": [
+     "환율 상승",
+     "SAF 비용"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612280815143972",
+     "https://view.asiae.co.kr/article/2026122817114016158"
+    ]
+   },
+   {
+    "name": "2차전지",
+    "score": 0,
+    "reason": "ESS 부품 수주 등 개별 호재가 있지만 미국 EV 수요 둔화와 미중 갈등에 따른 희토류 공급망 불확실성이 공존한다.",
+    "risk": [
+     "미중 갈등",
+     "희토류",
+     "EV 수요 둔화"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612281428516727",
+     "https://www.fnnews.com/news/202612281136515125"
+    ]
+   },
+   {
+    "name": "바이오",
+    "score": 1,
+    "reason": "유한양행 5035억 규모 기술도입, 앱클론 임상 2상 성공, 셀트리온 일본 허가, 삼성바이오로직스 노사 잠정합의가 이어졌다. 반도체 이탈 자금의 순환매도 들어왔고 JP모간 헬스케어 콘퍼런스도 앞두고 있다.",
+    "risk": [
+     "임상 실패",
+     "대형 유상증자 부담"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026122818360571041",
+     "https://view.asiae.co.kr/article/2026122908081949300",
+     "https://view.asiae.co.kr/article/2026122819110914560"
+    ]
+   },
+   {
+    "name": "소프트웨어",
+    "score": 0,
+    "reason": "해킹이 잇따르며 안랩 등 보안주는 강세다. 반면 네이버클라우드 침해사고, 온플법 재추진, 네이버·두나무 결합심사 등 플랫폼 규제 부담이 맞선다.",
+    "risk": [
+     "플랫폼 규제(온플법)",
+     "보안 사고",
+     "기업결합 심사"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612286164i",
+     "https://view.asiae.co.kr/article/2026122810193471211",
+     "https://www.fnnews.com/news/202612281506463635"
+    ]
+   },
+   {
+    "name": "화장품",
+    "score": 0,
+    "reason": "씨앤씨인터 주가 급락과 소재 수출 계약이 섞인 개별 이슈뿐이어서 업종 차원의 방향성은 없다.",
+    "risk": [
+     "실적 부진",
+     "인수금융 부담"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026122817030997081",
+     "https://www.fnnews.com/news/202612280910005452"
+    ]
+   },
+   {
+    "name": "헬스케어",
+    "score": 0,
+    "reason": "미국의 혁신의료기기 메디케어 급여 신속화와 일본 공급 개시 등 소형 호재가 있지만 업종 전반을 움직일 정도는 아니다.",
+    "risk": [
+     "인허가 지연"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026122810371472836",
+     "https://www.fnnews.com/news/202612281453007014"
+    ]
+   },
+   {
+    "name": "중공업",
+    "score": 0,
+    "reason": "AI 전력 수요와 한수원 신용등급 상향은 우호적이다. 다만 대부분 이미 알려진 테마라 추가 영향은 제한적이다.",
+    "risk": [
+     "원전 정책 변화"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612281520534751",
+     "https://www.fnnews.com/news/202612280840140744"
+    ]
+   },
+   {
+    "name": "기계장비",
+    "score": 1,
+    "reason": "정부가 안전조치를 전제로 휴머노이드와 사람이 펜스 없이 협업할 수 있는 기준을 마련했다. 두산로보틱스의 CES 엔비디아 협업, 로보티즈 급등 등 로봇 모멘텀도 강하다.",
+    "risk": [
+     "밸류에이션 과열",
+     "상용화 지연"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026122907474700174",
+     "https://www.fnnews.com/news/202612280900027727",
+     "https://www.fnnews.com/news/202612280944003855"
+    ]
+   },
+   {
+    "name": "미디어",
+    "score": 0,
+    "reason": "게임사 신작 기대 리포트 외에 정책·업황 변화는 없다.",
+    "risk": [
+     "개인정보 유출"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/2026122972326",
+     "https://view.asiae.co.kr/article/2026122815503252037"
+    ]
+   },
+   {
+    "name": "생활소비재",
+    "score": -1,
+    "reason": "기업 체감경기가 비상계엄 이후 최대 폭으로 떨어졌고 내수 전망 BSI도 기준선을 밑돌았다. 따뜻한 겨울로 유통주 목표가도 줄줄이 하향되는 등 내수 소비 관련 지표가 악화되고 있다.",
+    "risk": [
+     "내수 둔화",
+     "고물가",
+     "날씨 요인"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026122817145040702",
+     "https://www.fnnews.com/news/202612280957432954",
+     "https://www.hankyung.com/article/202612297206i"
+    ]
+   },
+   {
+    "name": "방산",
+    "score": 1,
+    "reason": "현대로템이 해병대 K2 전차 3729억 원을 수주했고 한화시스템도 차세대 전술통신 과제를 확보했다. LIG D&A는 5000억 원 규모 자금을 조달했다. 쿠바·중동·대만 등 지정학적 긴장 고조도 수요 기대를 받친다.",
+    "risk": [
+     "유상증자 희석",
+     "수주 지연"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612281350398137",
+     "https://www.fnnews.com/news/202612280848171771",
+     "https://www.fnnews.com/news/202612281416443992"
+    ]
+   },
+   {
+    "name": "조선",
+    "score": 0,
+    "reason": "중소조선 RG 보증 확대와 잠수함 수출 기대는 우호적이다. 반면 일본이 5조 원을 들여 LNG선 시장에 재진입하는 것은 장기 경쟁 요인이고, 단기 영향은 제한적이다.",
+    "risk": [
+     "일본 경쟁",
+     "발주 둔화"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612281038419298",
+     "https://www.fnnews.com/news/202612280835357625",
+     "https://www.fnnews.com/news/202612240215149490"
+    ]
+   }
+  ],
+  "us": [
+   {
+    "name": "기술",
+    "score": -1,
+    "reason": "대중 AI 칩 수출통제법 발효로 AI 관련주 전반이 압박을 받고 있다. 오픈AI의 4분기 실적 미달 보도와 AI 기업 CDS 사상 최고치 등 AI 자금조달 우려도 겹쳤다.",
+    "risk": [
+     "수출통제",
+     "중국 보복",
+     "AI 자금조달"
+    ],
+    "sources": [
+     "https://www.marketwatch.com/story/its-not-just-chips-how-new-controls-on-exports-to-china-could-hit-the-broader-ai-trade-7a982943?mod=mw_rss_topstories",
+     "https://www.tikr.com/blog/they-need-the-money-openais-reported-q4-miss-tests-amds-up-to-6-gigawatt-deal?ref=yahoofinance&tlnk=yf-261228-2jvqqq87&.tsrc=rss",
+     "https://www.fnnews.com/news/202612281114404351"
+    ]
+   },
+   {
+    "name": "반도체",
+    "score": -1,
+    "reason": "칩 수출통제법이 거부권 없이 발효되고 트럼프가 대만 공격 가능성까지 언급해 반도체주에 직접적 악재다. 다만 엔비디아가 고점 대비 41% 하락해 상당 부분은 이미 반영됐다.",
+    "risk": [
+     "수출통제",
+     "대만 지정학",
+     "중국 매출 감소"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
+     "https://www.wsj.com/livecoverage/stock-market-today-dow-sp-500-nasdaq-12-28-2026?mod=rss_markets_main",
+     "https://finance.yahoo.com/video/nvidia-tsmc-flat-as-taiwan-just-became-a-riskier-bet-for-the-ai-boom-211619804.html?.tsrc=rss"
+    ]
+   },
+   {
+    "name": "금융",
+    "score": 0,
+    "reason": "연준의 긴축 지속 전망과 가치주 강세는 은행에 중립 이상이다. 그러나 코인베이스 해킹, AI 기업 신용위험 확대 등 부담 요인도 있다.",
+    "risk": [
+     "신용위험",
+     "암호화폐 보안"
+    ],
+    "sources": [
+     "https://www.wsj.com/business/coinbase-loses-estimated-86-million-in-christmas-day-hack-ba64ce06?mod=rss_markets_main",
+     "https://www.marketwatch.com/story/trump-calls-the-fed-americas-biggest-enemy-heres-why-and-why-he-cant-stop-rate-hikes-4ae8f598?mod=mw_rss_topstories"
+    ]
+   },
+   {
+    "name": "에너지",
+    "score": 0,
+    "reason": "쿠바 공습에도 유가는 하락 마감했고, 따뜻한 날씨 전망에 천연가스는 급락했다. 다만 이는 단기 날씨·수급 요인이다.",
+    "risk": [
+     "지정학",
+     "천연가스 공급과잉"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/commodities-futures/oil-rises-after-trump-says-u-s-struck-cuba-3bcc9844?mod=rss_markets_main",
+     "https://www.marketwatch.com/story/this-map-shows-why-the-strike-on-cuba-is-rattling-the-natural-gas-market-700f55bd?mod=mw_rss_topstories"
+    ]
+   },
+   {
+    "name": "헬스케어",
+    "score": 1,
+    "reason": "AI주에서 빠진 자금이 방어주로 순환하면서 헬스케어가 수혜 업종으로 거론된다. 재향군인 의료 서비스를 확대하는 법안 서명도 우호적이다.",
+    "risk": [
+     "메디케어 지출 축소",
+     "약가 규제"
+    ],
+    "sources": [
+     "https://www.fool.com/investing/2026/12/28/3-healthcare-stocks-to-buy-for-2027-as-investors-rotate-out-of-ai/?.tsrc=rss",
+     "https://www.whitehouse.gov/releases/2026/12/president-trump-delivers-for-our-nations-heroes-by-signing-the-historic-take-care-of-americas-veterans-act/"
+    ]
+   },
+   {
+    "name": "산업재",
+    "score": 0,
+    "reason": "AI 전력 인프라 수요는 이어지고 있으나 새로운 정책 촉매는 없다. 관세 확대는 원가 부담 요인이다.",
+    "risk": [
+     "관세",
+     "금리"
+    ],
+    "sources": [
+     "https://www.tikr.com/blog/musk-ais-limiting-factor-is-fundamentally-electric-power-thats-good-news-for-ge-vernova?ref=yahoofinance&tlnk=yf-261228-8cqcjq7h&.tsrc=rss"
+    ]
+   },
+   {
+    "name": "방산",
+    "score": 1,
+    "reason": "F-35를 동원한 쿠바 공습과 '1단계' 발언, 이란 핵 활동 확대, 대만 긴장 등 지정학적 리스크가 겹쳐 국방 수요 기대가 커졌다.",
+    "risk": [
+     "의회 전쟁권한 제동",
+     "예산 협상"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612281719263936",
+     "https://www.cnbc.com/2026/12/28/trump-cuba-strikes-press-conference.html",
+     "https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html"
+    ]
+   },
+   {
+    "name": "임의소비재",
+    "score": -1,
+    "reason": "1월 1일 캐나다산 자동차·부품 관세 50% 인상 가능성은 미국 완성차 공급망에 부담이다. 크루즈·항공주 약세, 모기지 금리 상승에 따른 주택시장 부진, EV주 하락도 겹쳤다.",
+    "risk": [
+     "캐나다 관세",
+     "금리 상승",
+     "EV 수요"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/28/trump-canada-auto-tariffs-jan-1.html",
+     "https://www.cnbc.com/2026/12/28/the-housing-market-is-still-struggling-but-prices-keep-rising-heres-why.html",
+     "https://247wallst.com/investing/2026/12/28/rivian-and-nio-fall-5-as-ev-stocks-retreat-days-before-fourth-quarter-delivery-reports-and-chip-curbs-weigh-on-tech/?.tsrc=rss"
+    ]
+   },
+   {
+    "name": "필수소비재",
+    "score": 0,
+    "reason": "방어주 선호가 나타났지만 업종 고유의 뉴스는 없다.",
+    "risk": [
+     "관세",
+     "비용 상승"
+    ],
+    "sources": [
+     "https://www.kiplinger.com/investing/stocks/stocks-end-lower-after-us-attacks-cuba-stock-market-today?.tsrc=rss"
+    ]
+   },
+   {
+    "name": "유틸리티",
+    "score": 0,
+    "reason": "AI 전력 수요는 지속되지만 금리 인상 전망과 천연가스 가격 급락이 섞여 방향이 엇갈린다.",
+    "risk": [
+     "금리 상승",
+     "규제"
+    ],
+    "sources": [
+     "https://www.fool.com/investing/2026/12/28/ai-is-gobbling-up-electricity-3-power-and-utility-stocks-to-buy-for-2027/?.tsrc=rss",
+     "https://www.wsj.com/pro/bankruptcy/trump-to-appoint-puerto-rico-board-members-as-utility-bankruptcy-lingers-9afb3321?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "소재",
+    "score": 0,
+    "reason": "중국의 보복 가능성에 희토류주는 상승했지만, 달러 강세로 금값이 하락해 귀금속주는 약세였다.",
+    "risk": [
+     "중국 희토류 통제",
+     "달러 강세"
+    ],
+    "sources": [
+     "https://www.fool.com/coverage/stock-market-today/2026/12/28/stock-market-today-dec-28-stocks-slip-as-tensions-with-cuba-and-new-ai-chip-export-curbs-weigh-on-tech/?.tsrc=rss",
+     "https://www.wsj.com/finance/commodities-futures/gold-falls-amid-expectations-for-more-rate-hikes-58a9f59c?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "통신",
+    "score": 0,
+    "reason": "관련 정책이나 업황 뉴스가 없다.",
+    "risk": [],
+    "sources": []
+   }
+  ]
+ },
+ "policy": [
+  {
+   "title": "미국 대중국 AI 반도체 수출통제 강화법, 서명 없이 발효",
+   "impact": "엔비디아·AMD의 중국향 매출이 줄고 한국 메모리의 중국 공급망 리스크가 커진다. 미중 갈등이 격화되면 HBM 수요 기대도 흔들릴 수 있어 반도체·기술주에 악재다.",
+   "sectors": [
+    "국내 반도체",
+    "미국 반도체",
+    "미국 기술"
+   ],
+   "sources": [
+    "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
+    "https://www.fnnews.com/news/202612281743333068",
+    "https://www.hankyung.com/article/202612286987i"
+   ]
+  },
+  {
+   "title": "중국 보복 가능성과 희토류 공급망",
+   "impact": "중국이 희토류 수출 통제로 맞대응할 수 있어 미국 희토류 생산주는 수혜를 본다. 반면 전동화·로봇·2차전지 업체에는 원가와 공급 리스크가 커진다.",
+   "sectors": [
+    "미국 소재",
+    "국내 2차전지",
+    "국내 기계장비"
+   ],
+   "sources": [
+    "https://www.marketwatch.com/story/its-not-just-chips-how-new-controls-on-exports-to-china-could-hit-the-broader-ai-trade-7a982943?mod=mw_rss_topstories",
+    "https://www.fnnews.com/news/202612281428516727"
+   ]
+  },
+  {
+   "title": "미국의 쿠바 군사시설 공습",
+   "impact": "제한적 타격으로 평가돼 유가 영향은 미미했다. 다만 추가 행동 가능성으로 방산에는 우호적이다. 안전자산 수요로 달러가 강세를 보이고 원화가 약세를 보이며, 항공·크루즈에는 악재다.",
+   "sectors": [
+    "미국 방산",
+    "국내 방산",
+    "미국 임의소비재",
+    "국내 운송"
+   ],
+   "sources": [
+    "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-trump-takes-decisive-action-to-eliminate-cubas-drone-and-missile-threat-to-the-american-homeland/",
+    "https://www.wsj.com/finance/stocks/u-s-stocks-decline-slightly-after-cuba-strike-2604b96a?mod=rss_markets_main",
+    "https://view.asiae.co.kr/article/2026122907261748288"
+   ]
+  },
+  {
+   "title": "트럼프의 연준 공격과 금리 인상 기조",
+   "impact": "대통령은 금리 인하를 압박하지만 연준의 추가 인상 전망은 유지되고 있다. 성장주와 부동산·유틸리티에는 부담이고, 달러 강세로 원·달러 환율 상승 압력이 커진다.",
+   "sectors": [
+    "미국 기술",
+    "미국 유틸리티",
+    "미국 임의소비재"
+   ],
+   "sources": [
+    "https://www.cnbc.com/2026/12/28/trump-fed-rates-inflation-warsh.html",
+    "https://www.marketwatch.com/story/trump-calls-the-fed-americas-biggest-enemy-heres-why-and-why-he-cant-stop-rate-hikes-4ae8f598?mod=mw_rss_topstories"
+   ]
+  },
+  {
+   "title": "캐나다산 자동차·부품 관세 50% 인상(1월 1일)",
+   "impact": "북미 공급망에 의존하는 미국 완성차의 원가 부담이 커진다. 한국 완성차에는 상대적 경쟁 여건이 다소 개선될 수 있지만 관세 확산 리스크가 남는다.",
+   "sectors": [
+    "미국 임의소비재",
+    "국내 자동차"
+   ],
+   "sources": [
+    "https://www.cnbc.com/2026/12/28/trump-canada-auto-tariffs-jan-1.html"
+   ]
+  },
+  {
+   "title": "주가 누르기 방지법 하위법령 정비",
+   "impact": "PBR 기준 상속·증여 평가로 지배주주의 주가 저평가 유인이 줄어든다. 지주사·저PBR주와 증권업에 중장기 호재다.",
+   "sectors": [
+    "국내 증권",
+    "국내 은행"
+   ],
+   "sources": [
+    "https://www.fnnews.com/news/202612281026282302",
+    "http://mofe.go.kr/nw/nes/detailNesDtaView.do?searchBbsId=MOSFBBS_000000000028&menuNo=4010100&searchNttId=MOSF_000000000080361"
+   ]
+  },
+  {
+   "title": "외환당국-국민연금 650억달러 외환스와프 1년 연장",
+   "impact": "원·달러 1340원대 상승 국면에서 환율 변동성을 줄이는 완충장치다. 수출주의 환율 효과는 유지되고 외국인 수급 불안은 다소 덜 수 있다.",
+   "sectors": [
+    "국내 자동차",
+    "국내 반도체",
+    "국내 은행"
+   ],
+   "sources": [
+    "https://www.fnnews.com/news/202612281430248148",
+    "https://view.asiae.co.kr/article/2026122817114016158"
+   ]
+  },
+  {
+   "title": "휴머노이드 로봇 협업 안전기준 마련",
+   "impact": "안전조치를 이행하면 펜스 없이 사람과 협업할 수 있게 돼 산업 현장의 로봇 도입 장벽이 낮아진다. 로봇·기계장비 업종에 우호적이다.",
+   "sectors": [
+    "국내 기계장비",
+    "국내 자동차"
+   ],
+   "sources": [
+    "https://view.asiae.co.kr/article/2026122907474700174"
+   ]
+  }
+ ]
+}
