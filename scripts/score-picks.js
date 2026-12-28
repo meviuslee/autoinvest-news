@@ -23,7 +23,8 @@ const F = 'score/picks.json';
     });
     for (const b of briefs) {
       // spark는 종가만 준다: 09:05봉 종가 = 09:10 가격, 10:55봉 종가 = 11:00 가격
-      const ret = (c) => { const m = bars.get(c), p = m?.get(b.day + 'T09:05'), q = m?.get(b.day + 'T10:55'); return p && q ? q / p - 1 : null; };
+      const at = (m, ts) => { for (const t of ts) { const p = m?.get(`${b.day}T${t}`); if (p) return p; } return null; };   // 거래가 없던 봉은 비어 있어 바로 앞 봉을 쓴다
+      const ret = (c) => { const m = bars.get(c), p = at(m, ['09:05', '09:00']), q = at(m, ['10:55', '10:50', '10:45', '10:40']); return p && q ? q / p - 1 : null; };
       const all = list.map((x) => ret(x.code)).filter((x) => x != null), avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
       if (all.length < list.length * 0.95) { console.error(b.day, '5분봉 부족', all.length); continue; }
       const picks = b.picks.map((c) => ({ code: c, name: b.pickNames?.[c] || c, r: L.r2(ret(c), 5) })), got = picks.filter((p) => p.r != null);
