@@ -4,7 +4,8 @@
 // 거절하면 돌아가지 않고 더 묻지 않는다: 그날은 '무슨 공시가 언제 나왔나'만 싣는다. fetch-body.js 뒤에 돌린다 → work/body-sec-*.txt, work/news.json에 s1, s2 … 번호로 더한다
 const fs = require('fs');
 const L = require('./lib');
-const UA = { 'User-Agent': 'autoinvest-news reader' }, MAX = 15, LEN = 3000;
+// SEC는 자동 접속에 연락처를 밝히라고 한다: 주인이 Secrets에 직접 넣은 SEC_CONTACT(없으면 이름만). sec.gov 밖으로 보내거나 기록에 찍지 않는다
+const UA = { 'User-Agent': 'autoinvest-news ' + (process.env.SEC_CONTACT || 'reader').trim() }, MAX = 15, LEN = 3000;
 const ITEM = { 1.01: '중요 계약', 1.02: '계약 종료', 1.05: '사이버 사고', 2.01: '인수·매각 완료', 2.02: '실적 발표', 2.05: '구조조정', 2.06: '자산 손상', 3.01: '상장 유지 문제', 4.02: '재무제표 정정', 5.02: '임원 변경', 7.01: '회사 발표', 8.01: '기타 중요 사항' };
 // 회사 번호(CIK): sec.gov/files/company_tickers.json에서 2026-12-28에 옮김. fetch-market.js의 US 목록에 회사를 더하면 여기도 더한다
 const CIK = { NVDA: 1045810, AVGO: 1730168, AMD: 2488, MU: 723125, SNDK: 2023554, TSM: 1046179, INTC: 50863, AMAT: 6951, LRCX: 707549, ASML: 937966, AAPL: 320193, MSFT: 789019, GOOGL: 1652044, META: 1326801, AMZN: 1018724, ORCL: 1341439, TSLA: 1318605, GM: 1467858, ALB: 915913, FSLR: 1274494, GEV: 1996810, ETN: 1551182, VST: 1692819, CCJ: 1009001, SMR: 1822966, LMT: 936468, BA: 12927, DAL: 27904, CAT: 18230, NUE: 73309, XOM: 2115436, DOW: 1751788, LLY: 59478, EL: 1001250, NFLX: 1065280, JPM: 19617, COIN: 1679788 };
