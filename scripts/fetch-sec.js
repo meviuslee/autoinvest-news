@@ -1,6 +1,6 @@
 'use strict';
 // 미국 회사가 SEC에 직접 낸 공시(8-K, 외국 회사는 6-K) 원문. WSJ·CNBC는 읽을 수 없어서, 그 기사들의 바탕이 되는 실적 발표문·계약 공시를 직접 읽는다.
-// 공식·무료, 키 없음(초당 10건 제한). 공시 목록(data.sec.gov)은 GitHub에서도 열리지만 원문(www.sec.gov)은 GitHub 공용 주소에 요청이 몰리면 403으로 거절한다.
+// 공식·무료, 키 없음(초당 10건 제한). 공시 목록(data.sec.gov)은 GitHub에서도 열리지만 원문(www.sec.gov)은 연락처를 밝히지 않으면 403으로 거절한다(2026-12-28 확인).
 // 거절하면 돌아가지 않고 더 묻지 않는다: 그날은 '무슨 공시가 언제 나왔나'만 싣는다. fetch-body.js 뒤에 돌린다 → work/body-sec-*.txt, work/news.json에 s1, s2 … 번호로 더한다
 const fs = require('fs');
 const L = require('./lib');
