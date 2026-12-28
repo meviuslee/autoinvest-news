@@ -83,7 +83,7 @@ async function yahoo(sym, range = '2mo') {
   }
   // 미국장 마감 기준인지 확인해 적어 둔다
   try { const { end } = await after('SPY'); const d = out.etf.map((x) => x.date).sort().at(-1); out.usSession = { date: d, closeKst: L.kst(end * 1000).slice(0, 16).replace('T', ' '), closed: Date.now() / 1000 > end }; } catch (e) { out.errors.push('미국장 마감 ' + e.message); }
-  await L.pool(out.stocks, 5, async (x) => { try { const { chg } = await after(x.sym); if (chg != null) x.afterPct = chg; } catch (e) { out.errors.push(`${x.sym} 시간외 ${e.message}`); } });
+  await L.pool(out.stocks, 5, async (x) => { try { const { chg, end } = await after(x.sym); if (chg != null && new Date(end * 1000 - 5 * 3600e3).toISOString().slice(0, 10) === x.date) x.afterPct = chg; } catch (e) { out.errors.push(`${x.sym} 시간외 ${e.message}`); } });
   await calendar(out).catch((e) => out.errors.push('경제일정 ' + e.message));
   await earnings(out).catch((e) => out.errors.push('실적일정 ' + e.message));
   for (const ix of ['KOSPI', 'KOSDAQ']) {

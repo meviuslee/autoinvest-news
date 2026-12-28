@@ -48,7 +48,7 @@ const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</$
       const xml = await r.text(); let n = 0;
       for (const it of xml.split(/<item[\s>]/).slice(1)) {
         const title = tag(it, 'title'), link = tag(it, 'link') || (it.match(/<guid[^>]*>([^<]+)/) || [])[1] || '';
-        const when = tag(it, 'pubDate') || tag(it, 'dc:date') || '', date = Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(when) ? when.slice(0, 16).replace(' ', 'T') + '+09:00' : when);   // 시간대가 없으면 한국 시각
+        const when = tag(it, 'pubDate') || tag(it, 'dc:date') || '', date = Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?$/.test(when.trim()) ? when.trim().slice(0, 16).replace(' ', 'T') + '+09:00' : when);   // 시간대가 없으면 한국 시각
         if (!title || (date && (date < since || date > Date.now() + 10 * 60e3))) continue;
         const same = title.replace(/\W|\s/g, '') ? title.replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 24) : title;   // 여러 피드에 같은 기사
         if (seen.has(same)) continue; seen.add(same);

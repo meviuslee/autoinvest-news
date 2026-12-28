@@ -9,7 +9,7 @@ on:
     - cron: '31 23 * * 0-4'   # 08:31
     - cron: '07 0 * * 1-5'    # 09:07
   workflow_dispatch:
-concurrency: repo-write
+concurrency: morning-brief   # 저녁 뉴스 분석(repo-write)이 몇 시간 늦게 돌아도 08:30 재확인이 밀리지 않게 따로
 permissions:
   contents: read
 jobs:
@@ -31,11 +31,11 @@ jobs:
         run: |
           d=$(TZ=Asia/Seoul date +%F)
           t=$(TZ=Asia/Seoul date +%H%M); f="brief/$d.json"; skip=0; refresh=0
-          # 이미 있으면 건너뛴다. 단 08:28~08:45에는 새벽 브리프(08:15 전)를 한 번 재확인한다(refresh.yml이 08:30에 부른다)
+          # 이미 있으면 건너뛴다. 단 08:28~08:38에는 새벽 브리프(08:15 전)를 한 번 재확인한다(refresh.yml이 08:30에 부른다)
           if [ -f "$f" ]; then
             skip=1
             made=$(TZ=Asia/Seoul date -d "$(jq -r .generatedAt "$f")" +%H%M); rev=$(jq -r '.rev // 1' "$f")
-            if [ "$t" -ge 0828 ] && [ "$t" -lt 0845 ] && [ "$made" -lt 0815 ] && [ "$rev" = 1 ]; then skip=0; refresh=1; fi
+            if [ "$t" -ge 0828 ] && [ "$t" -lt 0838 ] && [ "$made" -lt 0815 ] && [ "$rev" = 1 ]; then skip=0; refresh=1; fi
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"; echo "refresh=$refresh" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
@@ -82,6 +82,8 @@ jobs:
             --allowedTools "Read,Write"
             --max-turns 40
       - if: steps.done.outputs.skip == '0'
+        run: node scripts/clean-brief.js
+      - if: steps.done.outputs.skip == '0'
         uses: actions/upload-artifact@v4
         with: { name: brief, path: work/brief.json, if-no-files-found: error, retention-days: 3 }
   # 2) 깨끗한 저장소에서 검사하고 올린다
@@ -108,12 +110,12 @@ jobs:
           git config user.email meviuslee@users.noreply.github.com
           git add brief brief-latest.json
           git diff --cached --quiet || git commit -m "brief $(TZ=Asia/Seoul date '+%F %H:%M')"
-          git pull --rebase && git push
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 3; done
       - continue-on-error: true
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
+          if [ "${{ needs.write.outputs.refresh }}" != 1 ]; then gh workflow run refresh.yml --ref main -R ${{ github.repository }} || echo '::warning::08:30 재확인을 예약하지 못함'; fi
           gh workflow run company.yml --ref main -R ${{ github.repository }}
-          if [ "${{ needs.write.outputs.refresh }}" != 1 ]; then gh workflow run refresh.yml --ref main -R ${{ github.repository }}; fi
       # 지난 추천 채점은 브리프를 올린 뒤에(실패해도 브리프는 이미 나갔다)
       - continue-on-error: true
         timeout-minutes: 2
@@ -121,4 +123,4 @@ jobs:
           node scripts/score-picks.js
           git add score
           git diff --cached --quiet || git commit -m "score $(TZ=Asia/Seoul date +%F)"
-          git pull --rebase && git push
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 3; done
