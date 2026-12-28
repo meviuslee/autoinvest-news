@@ -8,7 +8,7 @@ const L = require('./lib');
 const F = 'score/picks.json';
 (async () => {
   const st = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : { v: 1, days: [] };
-  const closed = new Set((await L.closedDays(20)).map((x) => x.day)), done = new Set(st.days.map((x) => x.day));
+  const closedList = (await L.closedDays(20)).map((x) => x.day), closed = new Set(closedList), done = new Set(st.days.map((x) => x.day));
   const todo = fs.readdirSync('brief').filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).map((f) => f.slice(0, 10)).filter((d) => closed.has(d) && !done.has(d));
   const briefs = todo.map((d) => JSON.parse(fs.readFileSync(`brief/${d}.json`, 'utf8'))).filter((b) => b.picks?.length);
   if (briefs.length) {
@@ -25,8 +25,9 @@ const F = 'score/picks.json';
       // spark는 종가만 준다: 09:05봉 종가 = 09:10 가격, 10:55봉 종가 = 11:00 가격
       const ret = (c) => { const m = bars.get(c), p = m?.get(b.day + 'T09:05'), q = m?.get(b.day + 'T10:55'); return p && q ? q / p - 1 : null; };
       const all = list.map((x) => ret(x.code)).filter((x) => x != null), avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
-      if (all.length < list.length * 0.7) { console.error(b.day, '5분봉 부족', all.length); continue; }
+      if (all.length < list.length * 0.95) { console.error(b.day, '5분봉 부족', all.length); continue; }
       const picks = b.picks.map((c) => ({ code: c, name: b.pickNames?.[c] || c, r: L.r2(ret(c), 5) })), got = picks.filter((p) => p.r != null);
+      if (got.length < picks.length && closedList.indexOf(b.day) < 5) { console.error(b.day, '추천 종목 가격이 빠져 다음에 다시'); continue; }   // 닷새가 지나도 없으면(거래정지 등) 있는 것만
       if (!got.length) continue;
       const base = avg(all);
       st.days.push({ day: b.day, late: L.kst(Date.parse(b.generatedAt)) > b.day + 'T09:05', picks, avg: L.r2(avg(got.map((p) => p.r)), 5), base: L.r2(base, 5), beat: got.filter((p) => p.r > base).length, n: got.length });

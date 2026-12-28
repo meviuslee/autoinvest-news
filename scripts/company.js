@@ -26,7 +26,7 @@ if (process.argv[2] === 'todo') {
   fs.mkdirSync('company', { recursive: true });
   for (const x of data.stocks) {
     const list = items(x).map(([kind, i]) => {
-      const kept = old.get(x.code + i.link), ai = ok || kept !== undefined, k = kept !== undefined ? kept : ok ? ([1, -1].includes(lab[i.id]) ? lab[i.id] : 0) : word(i.title);
+      const kept = old.get(x.code + i.link), mine = ok && [1, 0, -1].includes(lab[i.id]), ai = mine || kept !== undefined, k = kept !== undefined ? kept : mine ? lab[i.id] : word(i.title);   // AI가 빠뜨린 것은 낱말로 나누고 다음에 다시 맡긴다
       n[ai ? 'ai' : 'word']++; if (k > 0) n.good++; if (k < 0) n.bad++;
       return { kind, k, by: ai ? 'ai' : 'word', title: i.title, src: i.src, at: i.at, link: i.link, ...(i.body && /계약금액/.test(i.body) && { body: i.body }), ...(i.target && { target: i.target }) };
     }).sort((a, b) => (a.at < b.at ? 1 : -1));

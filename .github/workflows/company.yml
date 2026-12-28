@@ -5,22 +5,27 @@ on:
     - cron: '23 3 * * 1-5'    # 12:23 KST
     - cron: '41 7 * * 1-5'    # 16:41
   workflow_dispatch:
-permissions:
-  contents: write
-  id-token: write
 concurrency: company-news
+permissions:
+  contents: read
 jobs:
-  company:
+  # 1) 모으고 AI가 호재·악재로 나눈다(저장소에 쓸 권한 없음)
+  label:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with: { ref: main, persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/fetch-stocks.js company
       - id: todo
         run: node scripts/company.js todo
+      - uses: actions/upload-artifact@v4
+        with: { name: data, path: work/stocks.json, retention-days: 3 }
       - id: p
         run: |
           { echo 'text<<EOF_PROMPT'; cat scripts/prompt-company.md; echo 'EOF_PROMPT'; } >> "$GITHUB_OUTPUT"
@@ -38,6 +43,24 @@ jobs:
             --permission-mode default
             --allowedTools "Read,Write"
             --max-turns 40
+      - uses: actions/upload-artifact@v4
+        with: { name: labels, path: work/labels.json, if-no-files-found: ignore, retention-days: 3 }
+  publish:
+    needs: label
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: data, path: work }
+      - continue-on-error: true
+        uses: actions/download-artifact@v4
+        with: { name: labels, path: work }
       - run: node scripts/company.js build
       - run: |
           git config user.name meviuslee

@@ -48,22 +48,22 @@ async function yahoo(sym, range = '2mo') {
 
 (async () => {
   const out = { at: new Date().toISOString(), index: [], macro: [], etf: [], korea: {}, errors: [] };
-  for (const [s, name] of INDEX) {
+  await L.pool(INDEX, 5, async ([s, name]) => {
     try { const { rows } = await yahoo(s, '1y'); const a = rows.at(-1), b = rows.at(-2), hi = Math.max(...rows.map((x) => x.c));
       out.index.push({ sym: s, name, date: a.d, close: r2(a.c), chgPct: r2((a.c / b.c - 1) * 100), fromHighPct: r2((a.c / hi - 1) * 100) }); }
     catch (e) { out.errors.push(`${s} ${e.message}`); }
-  }
-  for (const [s, name, unit] of MACRO) {
+  });
+  await L.pool(MACRO, 5, async ([s, name, unit]) => {
     try { const { rows } = await yahoo(s, '1mo'); const a = rows.at(-1), b = rows.at(-2);
       out.macro.push(unit === 'bp' ? { sym: s, name, date: a.d, level: r2(a.c, 3), chgBp: r2((a.c - b.c) * 100, 1) } : { sym: s, name, date: a.d, level: r2(a.c), chgPct: r2((a.c / b.c - 1) * 100) }); }
     catch (e) { out.errors.push(`${s} ${e.message}`); }
-  }
-  for (const [s, name] of ETF) {
+  });
+  await L.pool(ETF, 5, async ([s, name]) => {
     try { const { rows } = await yahoo(s, '3mo'); const a = rows.at(-1), b = rows.at(-2);
       const tv = (x) => (x.v || 0) * x.c, prev = rows.slice(-21, -1), avg = prev.reduce((x, y) => x + tv(y), 0) / prev.length;
       out.etf.push({ sym: s, name, date: a.d, chgPct: r2((a.c / b.c - 1) * 100), valueUsdM: r2(tv(a) / 1e6, 0), valueRatio20d: avg ? r2(tv(a) / avg) : null }); }
     catch (e) { out.errors.push(`${s} ${e.message}`); }
-  }
+  });
   // 개별 종목·한국 관련 가격
   for (const [key, list] of [['stocks', US], ['link', LINK]]) {
     out[key] = [];
@@ -78,25 +78,16 @@ async function yahoo(sym, range = '2mo') {
   await calendar(out).catch((e) => out.errors.push('경제일정 ' + e.message));
   await earnings(out).catch((e) => out.errors.push('실적일정 ' + e.message));
   for (const ix of ['KOSPI', 'KOSDAQ']) {
-    // 다음 금융의 일별 표: 장이 끝난 날만 쓴다(장 전에 0으로 비어 있던 문제가 없다). 안 되면 네이버
+    // 다음 금융의 일별 표: 장이 끝난 날만 쓴다(장 전에 0으로 비어 있던 문제가 없다)
     try {
       const [a, b] = (await L.daum(`/api/market_index/days?page=1&perPage=4&market=${ix}&pagination=true`)).map((x) => ({ ...x, day: x.date.slice(0, 10) })).filter((x) => x.day < L.kst().slice(0, 10) || L.kst().slice(11, 16) >= '16:00');
       const e = (v) => Math.round(v / 1e8);
       out.korea[ix] = { date: a.day, close: r2(a.tradePrice), chgPct: r2((a.tradePrice / b.tradePrice - 1) * 100), flowDate: a.day,
         flowKrw100m: { 개인: e(a.individualStraightPurchasePrice), 외국인: e(a.foreignStraightPurchasePrice), 기관: e(a.institutionStraightPurchasePrice) } };
-      continue;
     } catch (e) { out.errors.push(`${ix} 다음 ${e.message}`); }
-    try {
-      const end = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
-      const rows = await get(`https://api.stock.naver.com/chart/domestic/index/${ix}/day?startDateTime=${+end - 300}0000&endDateTime=${end}2359`);
-      const last = rows.filter((x) => x.closePrice > 0), a = last.at(-1), b = last.at(-2);
-      const t = await get(`https://m.stock.naver.com/api/index/${ix}/trend`);
-      const n = (s) => +String(s).replace(/[,+]/g, '');
-      const f8 = (s) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
-      out.korea[ix] = { date: f8(a.localDate), close: r2(a.closePrice), chgPct: r2((a.closePrice / b.closePrice - 1) * 100),
-        flowDate: f8(t.bizdate), flowKrw100m: { 개인: n(t.personalValue), 외국인: n(t.foreignValue), 기관: n(t.institutionalValue) } };
-    } catch (e) { out.errors.push(`${ix} ${e.message}`); }
   }
+  const order = (key, list) => out[key].sort((a, b) => list.findIndex((x) => x[0] === a.sym) - list.findIndex((x) => x[0] === b.sym));
+  order('index', INDEX); order('macro', MACRO);
   out.etf.sort((a, b) => b.chgPct - a.chgPct);
   fs.mkdirSync('work', { recursive: true });
   fs.writeFileSync('work/market.json', JSON.stringify(out, null, 1));

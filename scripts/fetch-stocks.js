@@ -12,7 +12,7 @@ const eok = (won) => Math.round(won / 1e8);   // 억원
 const errors = {};
 const miss = (k, e) => { (errors[k] ||= { n: 0, last: '' }).n++; errors[k].last = e.message; };
 // 종목 소식이 아닌 공시(펀드·파생상품 발행, 정기 신고)
-const DULL = /투자설명서|일괄신고|증권발행실적|파생결합|효력발생|특정증권등소유|집합투자|소액공모|의결권행사|대규모기업집단|지급수단별|동일인등출자|기업지배구조|특수관계인|채무증권|사채권/;
+const DULL = /투자설명서|일괄신고|증권발행실적|파생결합|효력발생|특정증권등소유|집합투자|소액공모|의결권행사|대규모기업집단|지급수단별|동일인등출자|기업지배구조|특수관계인|채무증권|사채권|상장지수증권|변경상장|추가상장/;
 // 여러 종목을 한꺼번에 다룬 시황 기사
 const WIDE = /기업공시 \[|장중시황|개장시황|마감시황|시황\]|코스피.{0,12}(출발|마감|하락|상승|약세|강세|보합)|공매도|특징주 정리|오늘의 증시/;
 
@@ -27,18 +27,19 @@ async function prices(x, lastDay) {
     Object.assign(x, { day: lastDay, close: a.tradePrice, d1: ret(1), d5: ret(5), d20: ret(20), value: eok(a.accTradePrice), valueX: avg > 0 ? L.r2(a.accTradePrice / avg, 1) : null });
   }
   // 수급은 주식 수 × 그날 가격으로 어림한 금액. 모두 0이면 아직 집계 전이라 비워 둔다
-  const f = inv.filter((r) => r.date.slice(0, 10) <= lastDay && (r.foreignStraightPurchaseVolume || r.institutionStraightPurchaseVolume));
-  if (f[0]?.date.slice(0, 10) === lastDay) {
+  const f = inv.filter((r) => r.date.slice(0, 10) <= lastDay);
+  if (f[0]?.date.slice(0, 10) === lastDay && (f[0].foreignStraightPurchaseVolume || f[0].institutionStraightPurchaseVolume)) {
     const sum = (k, n) => eok(f.slice(0, n).reduce((s, r) => s + (r[k] || 0) * r.tradePrice, 0));
     Object.assign(x, { frg: sum('foreignStraightPurchaseVolume', 1), inst: sum('institutionStraightPurchaseVolume', 1), frg5: f.length >= 5 ? sum('foreignStraightPurchaseVolume', 5) : null, inst5: f.length >= 5 ? sum('institutionStraightPurchaseVolume', 5) : null });
   }
 }
+const same = (t) => t.replace(/\[[^\]]*\]/g, '').replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 16);   // 여러 언론사의 같은 소식
 async function news(x, since) {
   try {
     const rows = await L.daum(`/content/news?page=1&perPage=20&category=stock&searchType=all&keyword=A${x.code}&pagination=true`);
     const seen = new Set();
     x.news = rows.filter((r) => r.createdAt >= since && !WIDE.test(r.title)).map((r) => ({ title: L.decode(r.title), sum: L.decode(r.summary || '').slice(0, 300), src: r.cpKorName, at: r.createdAt.slice(0, 16), link: 'https://v.daum.net/v/' + r.newsId, hit: r.title.includes(x.name) }))
-      .filter((r) => (r.hit || r.sum.includes(x.name)) && !seen.has(r.title.slice(0, 18)) && seen.add(r.title.slice(0, 18)))
+      .filter((r) => (r.hit || r.sum.includes(x.name)) && !seen.has(same(r.title)) && seen.add(same(r.title)))
       .sort((a, b) => b.hit - a.hit || (a.at < b.at ? 1 : -1)).slice(0, mode === 'company' ? 8 : 4);
   } catch (e) { miss('뉴스', e); x.news = null; }
 }
@@ -58,7 +59,7 @@ async function disclosures(byCorp, from, today) {
         if (title && !DULL.test(title) && !x.disc.some((d) => d.link.includes(no))) x.disc.push({ title, src: 'DART 공시', at, link: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${no}` });
       }
       if (rows.length < 100) break;
-      await L.sleep(250);
+      await L.sleep(400);
     }
   }
   if (!total) throw new Error('DART 목록이 비었거나 형식이 바뀜');
@@ -87,7 +88,7 @@ async function reports(byCode, from, today) {
       const id = (r.match(/report_idx=(\d+)/) || [])[1];
       if (!x || !id || x.rep.some((q) => q.link.endsWith('=' + id))) continue;
       const target = +L.decode(td[2] || '').replace(/,/g, '') || null;
-      x.rep.push({ title: title.replace(/^.*?\(\d{6}\)\s*/, ''), src: L.decode(td[5] || '') + ' 리포트', at: L.decode(td[0]), target, view: L.decode(td[3] || '') || null, link: `https://consensus.hankyung.com/analysis/downpdf?report_idx=${id}` });
+      x.rep.push({ title: title.replace(/^.*?\(\d{6}\)\s*/, ''), src: L.decode(td[5] || '') + ' 리포트', at: L.decode(td[0]), kind: mode === 'brief' && L.decode(td[0]) === from ? 'old' : undefined, target, view: L.decode(td[3] || '') || null, link: `https://consensus.hankyung.com/analysis/downpdf?report_idx=${id}` });
     }
     if (rows.length < 80) break;
   }
@@ -97,11 +98,27 @@ async function reports(byCode, from, today) {
   const now = Date.now(), today = L.kst(now).slice(0, 10);
   const days = await L.closedDays(6, now), lastDay = days[0].day;
   // 직전 거래일 장이 끝난 뒤부터의 소식. 앱에서 보는 자료는 조금 더 길게(닷새 전 거래일부터)
-  const sinceDay = mode === 'company' ? days[4].day : lastDay, since = sinceDay + (mode === 'company' ? ' 00:00' : ' 15:00');
+  const sinceDay = mode === 'company' ? days[4].day : lastDay, since = sinceDay + (mode === 'company' ? ' 00:00' : ' 15:30');
   for (const x of list) Object.assign(x, { disc: [], rep: [], news: [] });
   await L.pool(list, 6, async (x) => { await prices(x, lastDay); await news(x, since); });
-  await disclosures(new Map(list.filter((x) => x.corp).map((x) => [x.corp, x])), sinceDay, today).catch((e) => { miss('공시', e); });
-  await L.pool(list.flatMap((x) => x.disc).filter((d) => d.at >= since && BIG.test(d.title)).slice(0, 120), 3, detail);
+  // 앞서 만든 종목별 파일이 있으면 그 뒤 날짜만 새로 읽는다
+  let dartFrom = sinceDay;
+  if (mode === 'company') {
+    const old = list.map((x) => { try { const o = JSON.parse(fs.readFileSync(`company/${x.code}.json`, 'utf8')); return o.discOk ? o : null; } catch { return null; } });
+    if (old.every(Boolean)) {   // 하나라도 없으면 처음부터 다 읽는다
+      dartFrom = old.map((o) => L.kst(Date.parse(o.at)).slice(0, 10)).reduce((p, q) => (p < q ? p : q)); if (dartFrom < sinceDay) dartFrom = sinceDay;
+      list.forEach((x, i) => { x.disc = old[i].items.filter((d) => d.kind === '공시' && d.at >= since && /rcpNo=/.test(d.link)).map(({ title, src, at, link, body }) => ({ title, src, at, link, body })); });
+    }
+  }
+  await disclosures(new Map(list.filter((x) => x.corp).map((x) => [x.corp, x])), dartFrom, today).catch(async (e) => {
+    // DART가 막히면 다음 금융(코스콤 공시)에서 종목별로 받는다
+    miss('DART', e); console.error('DART:', e.message, '→ 다음 금융 공시로');
+    await L.pool(list, 6, async (x) => {
+      try { x.disc = x.disc.length ? x.disc : (await L.daum(`/api/disclosures?symbolCode=A${x.code}&page=1&perPage=10`)).filter((d) => !DULL.test(d.title)).map((d) => ({ title: L.decode(d.title).replace(/^\S*\(주\)\S*\s+/, ''), src: '거래소 공시', at: d.createdAt.slice(0, 16), link: `https://finance.daum.net/quotes/A${x.code}#disclosures` })); }
+      catch (err) { miss('공시', err); }
+    });
+  });
+  await L.pool(list.flatMap((x) => x.disc).filter((d) => d.at >= since && /rcpNo=/.test(d.link) && BIG.test(d.title)).filter((d) => !d.body).slice(0, 40), 1, async (d) => { await detail(d); await L.sleep(400); });   // DART는 천천히(몰아서 부르면 막는다)
   await reports(new Map(list.map((x) => [x.code, x])), sinceDay, today).catch((e) => miss('리포트', e));
 
   // 근거 번호: 뉴스 n, 공시 d, 리포트 r. AI는 이 번호로만 근거를 댄다
@@ -110,7 +127,7 @@ async function reports(byCode, from, today) {
   const priced = list.filter((x) => x.d1 != null).length, flowed = list.filter((x) => x.frg != null).length;
   const s = (v, u = '') => (v == null ? '모름' : (v > 0 ? '+' : '') + v + u);
   const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배) | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
-  const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
+  const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.kind === 'old' ? ' (직전 거래일 발간 — 이미 반영됐을 수 있음)' : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
   fs.mkdirSync('work', { recursive: true });
   const files = [...L.chunks(fs, 'stocks', rows), ...L.chunks(fs, 'stock-news', notes)];
   fs.writeFileSync('work/stocks.json', JSON.stringify({ v: 1, at: new Date(now).toISOString(), day: lastDay, since, errors, files, stocks: list.map(({ corp, mk, ...x }) => x) }));

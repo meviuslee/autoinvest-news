@@ -35,7 +35,7 @@ const decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[
 const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? decode(m[1]) : ''; };
 (async () => {
   let since = Date.now() - 36 * 3600e3;
-  try { since = Math.min(since, Date.parse((await L.closedDays(1))[0].day + 'T15:00:00+09:00')); } catch (e) { console.error('직전 거래일:', e.message); }
+  try { since = Math.min(since, Date.parse((await L.closedDays(1))[0].day + 'T15:30:00+09:00')); } catch (e) { console.error('직전 거래일:', e.message); }
   const out = [], report = [], seen = new Set();
   for (const [region, source, url, cap = 40] of FEEDS) {
     try {
@@ -45,7 +45,7 @@ const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</$
       for (const it of xml.split(/<item[\s>]/).slice(1)) {
         const title = tag(it, 'title'), link = tag(it, 'link') || (it.match(/<guid[^>]*>([^<]+)/) || [])[1] || '';
         const date = Date.parse(tag(it, 'pubDate') || tag(it, 'dc:date') || '');
-        if (!title || (date && date < since)) continue;
+        if (!title || (date && (date < since || date > Date.now() + 10 * 60e3))) continue;
         const same = title.replace(/\W|\s/g, '') ? title.replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 24) : title;   // 여러 피드에 같은 기사
         if (seen.has(same)) continue; seen.add(same);
         out.push({ id: 'a' + (out.length + 1), region, source, title, summary: tag(it, 'description').slice(0, 240), link: link.trim(), at: date ? new Date(date).toISOString() : null });

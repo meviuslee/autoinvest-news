@@ -9,21 +9,23 @@ on:
     - cron: '31 23 * * 0-4'   # 08:31
     - cron: '07 0 * * 1-5'    # 09:07
   workflow_dispatch:
-permissions:
-  contents: write
-  id-token: write
-  actions: write   # 끝나면 종목별 소식(company.yml)을 깨운다
 concurrency: repo-write
+permissions:
+  contents: read
 jobs:
-  brief:
+  # 1) 자료를 모으고 AI가 글을 쓴다. 바깥 글(뉴스)을 읽는 곳이라 저장소에 쓸 권한을 주지 않는다
+  write:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      MODEL: claude-opus-5-5
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      skip: ${{ steps.done.outputs.skip }}
     steps:
       # 요청한 순간이 아니라 지금의 main을 받는다(앞선 실행이 방금 만든 브리프를 보고 건너뛰게; 폰·PC가 동시에 깨워도 한 번만)
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with: { ref: main, persist-credentials: false }
       - id: done
         run: |
           d=$(TZ=Asia/Seoul date +%F)
@@ -32,13 +34,21 @@ jobs:
         if: steps.done.outputs.skip == '0'
         with: { node-version: 22 }
       - if: steps.done.outputs.skip == '0'
+        timeout-minutes: 6
         run: |
+          mkdir -p work
           node scripts/fetch-market.js & a=$!
           node scripts/fetch-news.js & b=$!
-          node scripts/fetch-stocks.js brief & c=$!
-          wait $a && wait $b
-          wait $c || echo '::warning::종목 자료 없이 진행'
-          { echo work/market.json; ls work/stocks-*.txt work/stock-news-*.txt work/news-*.txt; } > work/files.txt; cat work/files.txt
+          timeout 240 node scripts/fetch-stocks.js brief & c=$!
+          wait "$a"
+          wait "$b"
+          if ! wait "$c"; then echo '::warning::종목 자료 없이 진행'; rm -f work/stocks.json work/stocks-*.txt work/stock-news-*.txt; fi
+          shopt -s nullglob
+          printf '%s\n' work/market.json work/stocks-*.txt work/stock-news-*.txt work/news-*.txt | tee work/files.txt
+      # 검사에 쓸 자료는 AI가 손대기 전에 따로 보관한다
+      - if: steps.done.outputs.skip == '0'
+        uses: actions/upload-artifact@v4
+        with: { name: data, path: work, retention-days: 3 }
       - id: p
         if: steps.done.outputs.skip == '0'
         run: |
@@ -55,19 +65,41 @@ jobs:
             --allowedTools "Read,Write"
             --max-turns 30
       - if: steps.done.outputs.skip == '0'
-        run: node scripts/validate-brief.js
-      - if: steps.done.outputs.skip == '0'
-        continue-on-error: true
-        run: node scripts/score-picks.js
-      - if: steps.done.outputs.skip == '0'
-        run: |
-          mkdir -p score
+        uses: actions/upload-artifact@v4
+        with: { name: brief, path: work/brief.json, if-no-files-found: error, retention-days: 3 }
+  # 2) 깨끗한 저장소에서 검사하고 올린다
+  publish:
+    needs: write
+    if: needs.write.outputs.skip == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: write   # 끝나면 종목별 소식(company.yml)을 깨운다
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: data, path: work }
+      - uses: actions/download-artifact@v4
+        with: { name: brief, path: work }
+      - run: node scripts/validate-brief.js
+      - run: |
           git config user.name meviuslee
           git config user.email meviuslee@users.noreply.github.com
-          git add brief brief-latest.json score
+          git add brief brief-latest.json
           git diff --cached --quiet || git commit -m "brief $(TZ=Asia/Seoul date +%F)"
           git pull --rebase && git push
-      - if: steps.done.outputs.skip == '0'
-        continue-on-error: true
+      - continue-on-error: true
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh workflow run company.yml --ref main -R ${{ github.repository }}
+      # 지난 추천 채점은 브리프를 올린 뒤에(실패해도 브리프는 이미 나갔다)
+      - continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          node scripts/score-picks.js
+          git add score
+          git diff --cached --quiet || git commit -m "score $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase && git push

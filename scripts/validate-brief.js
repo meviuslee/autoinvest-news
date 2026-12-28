@@ -24,7 +24,7 @@ const inText = (t) => [...String(t).matchAll(/\d+(?:\.\d+)?/g)].map((m) => +m[0]
 const marketNums = nums(market);
 // 문장마다: 퍼센트·억원·원 숫자가 그 종목 자료(표·근거 글)나 시장 숫자에 없으면 그 문장을 뺀다
 function honest(textIn, known) {
-  return String(textIn || '').split(/(?<=[.!?요다])\s+/).filter((q) => [...q.replace(/(\d),(?=\d{3})/g, '$1').matchAll(/([+-]?\d+(?:\.\d+)?)\s*(%|bp|배|억|조|만|원)/g)].every((m) => { const v = Math.abs(+m[1]); return known.some((k) => Math.abs(Math.abs(k) - v) <= 0.051 || (v >= 100 && Math.abs(Math.abs(k) - v) <= 1)); })).join(' ').trim();
+  return String(textIn || '').split(/(?<=[.!?요다])\s+/).filter((q) => [...q.replace(/(\d),(?=\d{3})/g, '$1').matchAll(/([+-]?\d+(?:\.\d+)?)\s*(%|bp|배|억|조|만|원)/g)].every((m) => { const v = Math.abs(+m[1]), sg = /^[+-]/.test(m[1]) ? Math.sign(+m[1]) : 0; return known.some((k) => (!sg || !k || Math.sign(k) === sg) && (Math.abs(Math.abs(k) - v) <= 0.051 || (v >= 100 && Math.abs(Math.abs(k) - v) <= 1))); })).join(' ').trim();
 }
 const pickInfo = {}, cut = [];
 for (const x of Array.isArray(b.picks) ? b.picks : []) {
@@ -52,11 +52,11 @@ const known = [];
 const text = [b.headline, b.summary, b.us, b.macro, b.korea, ...b.usSectors.map((s) => s.why), ...b.watch, ...b.risks].join(' ');
 const bad = [];
 for (const m of text.matchAll(/([+-]?\d+(?:\.\d+)?)\s*(%|bp|배)/g)) {
-  const v = Math.abs(+m[1]);
-  if (!known.some((k) => Math.abs(Math.abs(k) - v) <= 0.011 || (m[2] === '%' && Math.abs(Math.abs(k) - v) <= 0.051))) bad.push(m[0]);
+  const v = Math.abs(+m[1]), sg = /^[+-]/.test(m[1]) ? Math.sign(+m[1]) : 0;   // 부호를 붙여 썼으면 부호까지 맞아야 한다
+  if (!known.some((k) => (!sg || !k || Math.sign(k) === sg) && (Math.abs(Math.abs(k) - v) <= 0.011 || (m[2] === '%' && Math.abs(Math.abs(k) - v) <= 0.051)))) bad.push(m[0]);
 }
 if (bad.length > 2) fail('market.json에 없는 숫자: ' + bad.join(', '));
-const out = { v: 1, day, generatedAt: new Date().toISOString(), model: process.env.MODEL || null, market, articles: news.length, stockItems: stocks.stocks.reduce((n, x) => n + (x.news || []).length + x.disc.length + x.rep.length, 0), unverified: bad, whyCut: cut, ...b };
+const out = { v: 1, day, generatedAt: new Date().toISOString(), model: process.env.MODEL || null, market, articles: news.length, stockItems: stocks.stocks.reduce((n, x) => n + (x.news || []).length + x.disc.length + x.rep.length, 0), unverified: bad, whyCut: cut, ...Object.fromEntries(['headline', 'summary', 'us', 'usSectors', 'macro', 'koreaBias', 'picks', 'pickWhy', 'pickNames', 'pickInfo', 'korea', 'watch', 'risks', 'sources'].map((k) => [k, b[k]])) };   // AI가 쓴 것은 이 칸만 옮긴다(날짜·시각·시장 숫자는 덮어쓸 수 없다)
 fs.mkdirSync('brief', { recursive: true });
 fs.writeFileSync(`brief/${day}.json`, JSON.stringify(out, null, 1));
 fs.writeFileSync('brief-latest.json', JSON.stringify(out));
