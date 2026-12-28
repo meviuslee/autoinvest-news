@@ -5,6 +5,8 @@ on:
     - cron: '23 3 * * 1-5'    # 12:23 KST
     - cron: '41 7 * * 1-5'    # 16:41
   workflow_dispatch:
+    inputs:
+      dart_api: { type: boolean, default: false, description: 'DART 홈페이지 대신 공식 API만 써 보기(시험)' }
 concurrency: company-news
 permissions:
   contents: read
@@ -22,6 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/fetch-stocks.js company
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          DART_WEB_DOWN: ${{ inputs.dart_api && '1' || '' }}
       - id: todo
         run: node scripts/company.js todo
       - uses: actions/upload-artifact@v4

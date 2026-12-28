@@ -35,6 +35,7 @@ jobs:
         with: { node-version: 22 }
       - if: steps.done.outputs.skip == '0'
         timeout-minutes: 6
+        env: { DART_API_KEY: '${{ secrets.DART_API_KEY }}' }
         run: |
           mkdir -p work
           node scripts/fetch-market.js & a=$!

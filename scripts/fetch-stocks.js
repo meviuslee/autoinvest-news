@@ -45,6 +45,7 @@ async function news(x, since) {
 }
 // 금융감독원 DART 날짜별 전체 공시 → 회사 고유번호로 우리 종목에 붙인다
 async function disclosures(byCorp, from, today) {
+  if (webDown) throw new Error('홈페이지 건너뜀');
   let total = 0;
   for (let t = Date.parse(from); t <= Date.parse(today); t += 864e5) {
     const day = new Date(t).toISOString().slice(0, 10).replace(/-/g, '.');
@@ -64,13 +65,43 @@ async function disclosures(byCorp, from, today) {
   }
   if (!total) throw new Error('DART 목록이 비었거나 형식이 바뀜');
 }
+// 홈페이지가 막히면 금융감독원 공식 API(OpenDART)로. 키는 GitHub Secrets에만 있고 오류 글에도 주소를 남기지 않는다. 시각이 없어 날짜만 적는다
+const KEY = process.env.DART_API_KEY || '', API = 'https://opendart.fss.or.kr/api/';
+async function openDart(byCorp, from, today) {
+  if (!KEY) throw new Error('OpenDART 키가 없음');
+  const d8 = (d) => d.replace(/-/g, '');
+  for (let p = 1, last = 1; p <= last && p <= 80; p++) {
+    const j = await L.json(`${API}list.json?crtfc_key=${KEY}&bgn_de=${d8(from)}&end_de=${d8(today)}&page_no=${p}&page_count=100`);
+    if (j.status === '013') return;   // 그 기간에 공시가 없음
+    if (j.status !== '000') throw new Error('OpenDART ' + j.status);
+    last = j.total_page;
+    for (const r of j.list) {
+      const x = byCorp.get(r.corp_code), title = L.decode(r.report_nm);
+      if (x && !DULL.test(title) && !x.disc.some((d) => d.link.includes(r.rcept_no))) x.disc.push({ title, src: 'DART 공시', at: r.rcept_dt.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), link: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${r.rcept_no}` });
+    }
+    await L.sleep(700);
+  }
+}
+// 공시 원문(압축 파일)에서 첫 문서만 글로
+async function openDoc(no) {
+  if (!KEY) throw new Error('OpenDART 키가 없음');
+  const r = await fetch(`${API}document.xml?crtfc_key=${KEY}&rcept_no=${no}`, { signal: AbortSignal.timeout(20000) }), b = Buffer.from(await r.arrayBuffer());
+  const end = b.lastIndexOf(Buffer.from('PK\x05\x06', 'latin1')); if (end < 0) throw new Error('OpenDART 원문 없음');
+  const c = b.readUInt32LE(end + 16), size = b.readUInt32LE(c + 20), at = b.readUInt32LE(c + 42), start = at + 30 + b.readUInt16LE(at + 26) + b.readUInt16LE(at + 28), raw = b.subarray(start, start + size);
+  const doc = b.readUInt16LE(c + 10) ? require('zlib').inflateRawSync(raw) : raw;
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(doc); } catch { return new TextDecoder('euc-kr').decode(doc); }   // 문서에 적힌 글자 방식이 실제와 다를 때가 있다
+}
+async function webDoc(no, link) {
+  const m = (await L.text(link, {}, 2)).match(/viewDoc\("(\d+)", "(\d+)", "(\d*)", "(\d*)", "(\d*)", "([^"]*)"/);
+  if (!m) throw new Error('DART 본문 형식이 바뀜');
+  return L.text(`https://dart.fss.or.kr/report/viewer.do?rcpNo=${no}&dcmNo=${m[2]}&eleId=${m[3] || 0}&offset=${m[4] || 0}&length=${m[5] || 0}&dtd=${m[6]}`, {}, 2);
+}
 // 금액이 중요한 공시는 본문에서 핵심 줄만 덧붙인다(계약금액·매출 대비·상대 등)
 const BIG = /공급계약|시설투자|자기주식|영업\(잠정\)실적|영업실적|유형자산|무상증자|유상증자|현금ㆍ현물배당|현금ㆍ현물 배당|임상시험|품목허가|주식소각/;
+let webDown = !!process.env.DART_WEB_DOWN;   // 목록부터 막혔으면 본문도 홈페이지를 두드리지 않는다(시험할 때도 씀)
 async function detail(d) {
   try {
-    const no = d.link.split('=')[1], main = await L.text(d.link, {}, 2), m = main.match(/viewDoc\("(\d+)", "(\d+)", "(\d*)", "(\d*)", "(\d*)", "([^"]*)"/);
-    if (!m) return;
-    const t = L.decode((await L.text(`https://dart.fss.or.kr/report/viewer.do?rcpNo=${no}&dcmNo=${m[2]}&eleId=${m[3] || 0}&offset=${m[4] || 0}&length=${m[5] || 0}&dtd=${m[6]}`, {}, 2)).replace(/<style[\s\S]*?<\/style>/gi, ' '));
+    const no = d.link.split('=')[1], t = L.decode((await (webDown ? openDoc(no) : webDoc(no, d.link).catch(() => openDoc(no)))).replace(/<style[\s\S]*?<\/style>/gi, ' '));
     const one = (re) => (t.match(re) || [])[1]?.trim();
     const sum = one(/계약금액(?:\(원\)|총액\(원\))? ?([0-9][0-9,]{6,})/), rate = one(/매출액 ?대비\(%\) ?([0-9.,]+)/), who = one(/계약상대(?:방)? (.{2,40}?) - /);
     // 계약은 금액·매출 대비·상대, 나머지는 본문 앞부분(정정이면 정정 사유부터)
@@ -99,6 +130,7 @@ async function reports(byCode, from, today) {
   const days = await L.closedDays(6, now), lastDay = days[0].day;
   // 직전 거래일 장이 끝난 뒤부터의 소식. 앱에서 보는 자료는 조금 더 길게(닷새 전 거래일부터)
   const sinceDay = mode === 'company' ? days[4].day : lastDay, since = sinceDay + (mode === 'company' ? ' 00:00' : ' 15:30');
+  const late = (d) => d.at >= (d.at.length > 10 ? since : sinceDay);   // 시각을 모르는 공시는 날짜로만
   for (const x of list) Object.assign(x, { disc: [], rep: [], news: [] });
   await L.pool(list, 6, async (x) => { await prices(x, lastDay); await news(x, since); });
   // 앞서 만든 종목별 파일이 있으면 그 뒤 날짜만 새로 읽는다
@@ -110,24 +142,25 @@ async function reports(byCode, from, today) {
       list.forEach((x, i) => { x.disc = old[i].items.filter((d) => d.kind === '공시' && d.at >= since && /rcpNo=/.test(d.link)).map(({ title, src, at, link, body }) => ({ title, src, at, link, body })); });
     }
   }
-  await disclosures(new Map(list.filter((x) => x.corp).map((x) => [x.corp, x])), dartFrom, today).catch(async (e) => {
-    // DART가 막히면 다음 금융(코스콤 공시)에서 종목별로 받는다
+  const byCorp = new Map(list.filter((x) => x.corp).map((x) => [x.corp, x]));
+  await disclosures(byCorp, dartFrom, today).catch((e) => { console.error('DART 홈페이지:', e.message, '→ OpenDART로'); webDown = true; return openDart(byCorp, dartFrom, today); }).catch(async (e) => {
+    // 둘 다 막히면 다음 금융(코스콤 공시)에서 종목별로 받는다
     miss('DART', e); console.error('DART:', e.message, '→ 다음 금융 공시로');
     await L.pool(list, 6, async (x) => {
       try { x.disc = x.disc.length ? x.disc : (await L.daum(`/api/disclosures?symbolCode=A${x.code}&page=1&perPage=10`)).filter((d) => !DULL.test(d.title)).map((d) => ({ title: L.decode(d.title).replace(/^\S*\(주\)\S*\s+/, ''), src: '거래소 공시', at: d.createdAt.slice(0, 16), link: `https://finance.daum.net/quotes/A${x.code}#disclosures` })); }
       catch (err) { miss('공시', err); }
     });
   });
-  await L.pool(list.flatMap((x) => x.disc).filter((d) => d.at >= since && /rcpNo=/.test(d.link) && BIG.test(d.title)).filter((d) => !d.body).slice(0, 40), 1, async (d) => { await detail(d); await L.sleep(400); });   // DART는 천천히(몰아서 부르면 막는다)
+  await L.pool(list.flatMap((x) => x.disc).filter((d) => late(d) && /rcpNo=/.test(d.link) && BIG.test(d.title)).filter((d) => !d.body).slice(0, 40), 1, async (d) => { await detail(d); await L.sleep(400); });   // DART는 천천히(몰아서 부르면 막는다)
   await reports(new Map(list.map((x) => [x.code, x])), sinceDay, today).catch((e) => miss('리포트', e));
 
   // 근거 번호: 뉴스 n, 공시 d, 리포트 r. AI는 이 번호로만 근거를 댄다
   const c = { n: 0, d: 0, r: 0 }, tag = (k, a) => (a || []).forEach((i) => { i.id = k + (++c[k]); });
-  for (const x of list) { x.disc = x.disc.filter((i) => i.at >= since); tag('n', x.news); tag('d', x.disc); tag('r', x.rep); }
+  for (const x of list) { x.disc = x.disc.filter(late); tag('n', x.news); tag('d', x.disc); tag('r', x.rep); }
   const priced = list.filter((x) => x.d1 != null).length, flowed = list.filter((x) => x.frg != null).length;
   const s = (v, u = '') => (v == null ? '모름' : (v > 0 ? '+' : '') + v + u);
   const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배) | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
-  const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.kind === 'old' ? ' (직전 거래일 발간 — 이미 반영됐을 수 있음)' : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
+  const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.id[0] === 'd' && i.at.length === 10 ? ' (낸 시각 모름 — 장중에 이미 반영됐을 수 있음)' : ''}${i.kind === 'old' ? ' (직전 거래일 발간 — 이미 반영됐을 수 있음)' : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
   fs.mkdirSync('work', { recursive: true });
   const files = [...L.chunks(fs, 'stocks', rows), ...L.chunks(fs, 'stock-news', notes)];
   fs.writeFileSync('work/stocks.json', JSON.stringify({ v: 1, at: new Date(now).toISOString(), day: lastDay, since, errors, files, stocks: list.map(({ corp, mk, ...x }) => x) }));
