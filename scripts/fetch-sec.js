@@ -1,0 +1,48 @@
+'use strict';
+// 미국 회사가 SEC에 직접 낸 공시(8-K, 외국 회사는 6-K) 원문. WSJ·CNBC는 읽을 수 없어서, 그 기사들의 바탕이 되는 실적 발표문·계약 공시를 직접 읽는다.
+// 공식·무료, 키 없음(초당 10건 제한). fetch-body.js 뒤에 돌린다 → work/body-sec-*.txt, work/news.json에 s1, s2 … 번호로 더한다
+const fs = require('fs');
+const L = require('./lib');
+const UA = { 'User-Agent': 'autoinvest-news reader' }, MAX = 15, LEN = 3000;
+const ITEM = { 1.01: '중요 계약', 1.02: '계약 종료', 1.05: '사이버 사고', 2.01: '인수·매각 완료', 2.02: '실적 발표', 2.05: '구조조정', 2.06: '자산 손상', 3.01: '상장 유지 문제', 4.02: '재무제표 정정', 5.02: '임원 변경', 7.01: '회사 발표', 8.01: '기타 중요 사항' };
+const t0 = Date.now(), late = () => Date.now() - t0 > 60e3;   // 오래 걸리면 받은 데까지만
+const get = async (u) => { await L.sleep(500);   // 네 개씩 나란히 = 초당 8건 아래
+  return L.text(u, UA, 2); };
+const plain = (h) => L.decode(h.replace(/<ix:header[\s\S]*?<\/ix:header>|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))).replace(/[☐☒\u200b\u00a0]/g, ' ').replace(/\s+/g, ' ');
+// 표지와 맨 뒤 면책 문구는 버린다. 전망(다음 분기 가이던스)이 뒤쪽에 있으면 그 부분을 따로 붙인다
+function trim(t, cover) {
+  const f = Math.max(t.lastIndexOf('Form 40-F') + 9, t.lastIndexOf('Rule 101(b)(7)') + 14), i = !cover ? 0 : f > 14 ? f : t.search(/Item\s*\d\.\d\d/i);
+  const s = t.slice(Math.max(i, 0)), end = s.slice(600).search(/forward[- ]looking statements? (?:are|involve|include|within|reflect)|cautionary (?:note|statement)|SIGNATURES?\b/i), all = end < 0 ? s : s.slice(0, 600 + end);
+  const k = all.slice(LEN - 300).search(/(?:Business |Financial |Q\d |Fiscal )?(?:Outlook|Guidance)\b/);   // 큰 글씨 제목만(소문자 guidance는 본문)
+  return (all.slice(0, LEN) + (k >= 0 ? ' … ' + all.slice(Math.max(LEN - 300 + k, LEN)).slice(0, 1200) : '')).trim();
+}
+(async () => {
+  const names = new Map(JSON.parse(fs.readFileSync('work/market.json', 'utf8')).stocks.map((x) => [x.sym, x]));
+  let since = Date.now() - 36 * 3600e3;
+  try { since = Math.min(since, Date.parse((await L.closedDays(1))[0].day + 'T15:30:00+09:00')); } catch (e) { console.error('직전 거래일:', e.message); }
+  if (process.env.SEC_DAYS) since = Date.now() - process.env.SEC_DAYS * 864e5;   // 시험용
+  const cik = new Map(Object.values(JSON.parse(await get('https://www.sec.gov/files/company_tickers.json'))).filter((x) => names.has(x.ticker)).map((x) => [x.ticker, x.cik_str]));
+  const list = [], errors = [...names.keys()].filter((s) => !cik.has(s)).map((s) => s + ' 번호 없음');
+  await L.pool([...cik], 4, async ([sym, id]) => { if (late()) return; try {
+    const f = JSON.parse(await get(`https://data.sec.gov/submissions/CIK${String(id).padStart(10, '0')}.json`)).filings.recent;
+    f.form.forEach((form, i) => {
+      const at = Date.parse(f.acceptanceDateTime[i]), kinds = String(f.items[i]).split(',').map((k) => ITEM[+k]).filter(Boolean);
+      if (at >= since && (/^6-K/.test(form) || (/^8-K/.test(form) && kinds.length))) list.push({ sym, form, at, kinds, dir: `https://www.sec.gov/Archives/edgar/data/${id}/${f.accessionNumber[i].replace(/-/g, '')}/`, doc: f.primaryDocument[i] });
+    });
+  } catch (e) { errors.push(`${sym} ${e.message}`); } });
+  list.sort((a, b) => b.kinds.includes('실적 발표') - a.kinds.includes('실적 발표') || b.at - a.at);
+  const news = JSON.parse(fs.readFileSync('work/news.json', 'utf8')), lines = [];
+  await L.pool(list.slice(0, MAX + 5), 4, async (x) => { if (late()) return; try {
+    const files = JSON.parse(await get(x.dir + 'index.json')).directory.item.map((i) => i.name), htm = files.filter((n) => /\.html?$/i.test(n)), pr = [/ex(?:hibit)?[-_]?99[-_.]?0?1(?!\d)/i, /press-?_?release/i, /ex(?:hibit)?[-_]?99/i].map((re) => htm.find((n) => re.test(n))).find(Boolean);   // 붙임 99.1 = 보도자료
+    let used = pr, text = pr ? trim(plain(await get(x.dir + pr).catch(() => '')), false) : '';
+    if (text.length < 150) { used = x.doc; text = trim(plain(await get(x.dir + x.doc)), true); }
+    if (text.length < 150) return;
+    x.text = text; x.link = x.dir + used;
+  } catch (e) { errors.push(`${x.sym} ${e.message}`); } });
+  for (const x of list.filter((x) => x.text).slice(0, MAX)) {
+    const n = names.get(x.sym), row = { id: 's' + (lines.length + 1), region: 'US', source: 'SEC 공시', title: `${n.name} ${x.form} ${x.kinds.join('·') || '회사 발표'}`, summary: '', link: x.link, at: new Date(x.at).toISOString() };
+    news.push(row); lines.push(`${row.id} [US SEC 공시 ${L.kst(x.at).slice(5, 16).replace('T', ' ')} · 이어지는 국내 업종 ${n.kr}] ${row.title} || ${x.text}`);
+  }
+  fs.writeFileSync('work/news.tmp', JSON.stringify(news)); fs.renameSync('work/news.tmp', 'work/news.json');
+  console.log('SEC 공시', list.length, '읽음', lines.length, L.chunks(fs, 'body-sec', lines).join(' '), errors.length ? '오류 ' + errors.join('; ') : '');
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -54,6 +54,7 @@ jobs:
           timeout 240 node scripts/fetch-stocks.js brief & c=$!
           wait "$a"
           wait "$b"
+          timeout 90 node scripts/fetch-sec.js || echo '::warning::미국 공시 없이 진행'
           if ! wait "$c"; then echo '::warning::종목 자료 없이 진행'; rm -f work/stocks.json work/stocks-*.txt work/stock-news-*.txt; fi
           shopt -s nullglob
           printf '%s\n' work/first*.json work/market.json work/stocks-*.txt work/stock-news-*.txt work/news-*.txt work/body-*.txt | tee work/files.txt
