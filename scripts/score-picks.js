@@ -1,0 +1,41 @@
+'use strict';
+// 지난 브리프의 추천 5종목 채점 → score/picks.json. 추천이 '아무거나 산 것'보다 나았는지만 본다(매매 결과와 따로).
+//  · day:  09:10 → 11:00 (앱이 사고파는 시간). 5분봉 시작 가격끼리, 비용 빼지 않음
+//  · 기준: 같은 시간 후보 200종목 평균(무작위로 골랐을 때 기대값)
+// 09:05를 넘겨 만든 브리프는 결과를 보고 골랐을 수 있어 late로 표시하고 합계에서 뺀다. 이 결과는 아직 AI에게 보여 주지 않는다.
+const fs = require('fs');
+const L = require('./lib');
+const F = 'score/picks.json';
+(async () => {
+  const st = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F, 'utf8')) : { v: 1, days: [] };
+  const closed = new Set((await L.closedDays(20)).map((x) => x.day)), done = new Set(st.days.map((x) => x.day));
+  const todo = fs.readdirSync('brief').filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).map((f) => f.slice(0, 10)).filter((d) => closed.has(d) && !done.has(d));
+  const briefs = todo.map((d) => JSON.parse(fs.readFileSync(`brief/${d}.json`, 'utf8'))).filter((b) => b.picks?.length);
+  if (briefs.length) {
+    const cand = new Set(JSON.parse(fs.readFileSync('scripts/kr-candidates.json', 'utf8')).map((x) => x.code));
+    const list = JSON.parse(fs.readFileSync('scripts/kr-companies.json', 'utf8')).filter((x) => cand.has(x.code));
+    const bars = new Map(), groups = [];
+    for (let i = 0; i < list.length; i += 20) groups.push(list.slice(i, i + 20));
+    await L.pool(groups, 3, async (g) => {
+      const j = await L.json(`https://query1.finance.yahoo.com/v7/finance/spark?symbols=${g.map((x) => `${x.code}.${x.mk}`).join(',')}&range=1mo&interval=5m`);
+      for (const r of j.spark.result) { const q = r.response?.[0], o = q?.indicators?.quote?.[0]; if (!q?.timestamp) continue;
+        bars.set(r.symbol.slice(0, 6), new Map(q.timestamp.map((t, i) => [L.kst(t * 1000).slice(0, 16), o.close[i]]).filter((x) => x[1] > 0))); }
+    });
+    for (const b of briefs) {
+      // spark는 종가만 준다: 09:05봉 종가 = 09:10 가격, 10:55봉 종가 = 11:00 가격
+      const ret = (c) => { const m = bars.get(c), p = m?.get(b.day + 'T09:05'), q = m?.get(b.day + 'T10:55'); return p && q ? q / p - 1 : null; };
+      const all = list.map((x) => ret(x.code)).filter((x) => x != null), avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+      if (all.length < list.length * 0.7) { console.error(b.day, '5분봉 부족', all.length); continue; }
+      const picks = b.picks.map((c) => ({ code: c, name: b.pickNames?.[c] || c, r: L.r2(ret(c), 5) })), got = picks.filter((p) => p.r != null);
+      if (!got.length) continue;
+      const base = avg(all);
+      st.days.push({ day: b.day, late: L.kst(Date.parse(b.generatedAt)) > b.day + 'T09:05', picks, avg: L.r2(avg(got.map((p) => p.r)), 5), base: L.r2(base, 5), beat: got.filter((p) => p.r > base).length, n: got.length });
+    }
+  }
+  st.days.sort((a, b) => (a.day < b.day ? -1 : 1));
+  const ok = st.days.filter((d) => !d.late), sum = (k) => ok.reduce((s, d) => s + d[k], 0);
+  st.total = ok.length ? { days: ok.length, n: sum('n'), beat: sum('beat'), avg: L.r2(sum('avg') / ok.length, 5), base: L.r2(sum('base') / ok.length, 5) } : { days: 0 };
+  fs.mkdirSync('score', { recursive: true });
+  fs.writeFileSync(F, JSON.stringify(st, null, 1));
+  console.log('추천 채점', JSON.stringify(st.total), st.days.map((d) => `${d.day}${d.late ? '(늦음)' : ''} ${d.avg}/${d.base} ${d.beat}/${d.n}`).join(' · '));
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,119 @@
+'use strict';
+// 종목별 자료: 시세·거래대금·외국인/기관 수급·뉴스(다음 금융), 공시(금융감독원 DART), 증권사 리포트(한경 컨센서스).
+// node scripts/fetch-stocks.js brief   → 브리프 후보 200종목
+// node scripts/fetch-stocks.js company → 시가총액 1조 이상(앱에서 종목을 눌렀을 때 보여 줄 자료)
+// → work/stocks.json(전부) + AI가 읽을 work/stocks-*.txt, work/stock-news-*.txt. 숫자는 이 스크립트만 만든다.
+const fs = require('fs');
+const L = require('./lib');
+const mode = process.argv[2] === 'company' ? 'company' : 'brief';
+const cand = new Set(JSON.parse(fs.readFileSync('scripts/kr-candidates.json', 'utf8')).map((x) => x.code));
+const list = JSON.parse(fs.readFileSync('scripts/kr-companies.json', 'utf8')).filter((x) => mode === 'company' || cand.has(x.code));
+const eok = (won) => Math.round(won / 1e8);   // 억원
+const errors = {};
+const miss = (k, e) => { (errors[k] ||= { n: 0, last: '' }).n++; errors[k].last = e.message; };
+// 종목 소식이 아닌 공시(펀드·파생상품 발행, 정기 신고)
+const DULL = /투자설명서|일괄신고|증권발행실적|파생결합|효력발생|특정증권등소유|집합투자|소액공모|의결권행사|대규모기업집단|지급수단별|동일인등출자|기업지배구조|특수관계인|채무증권|사채권/;
+// 여러 종목을 한꺼번에 다룬 시황 기사
+const WIDE = /기업공시 \[|장중시황|개장시황|마감시황|시황\]|코스피.{0,12}(출발|마감|하락|상승|약세|강세|보합)|공매도|특징주 정리|오늘의 증시/;
+
+async function prices(x, lastDay) {
+  const [days, inv] = await Promise.all([
+    L.daum(`/api/quote/A${x.code}/days?symbolCode=A${x.code}&page=1&perPage=26&pagination=true`).catch((e) => { miss('시세', e); return []; }),
+    L.daum(`/api/investor/days?symbolCode=A${x.code}&page=1&perPage=7&pagination=true`).catch((e) => { miss('수급', e); return []; })]);
+  const d = days.filter((r) => r.date.slice(0, 10) <= lastDay && r.tradePrice > 0), a = d[0];
+  if (a && a.date.slice(0, 10) === lastDay) {
+    const ret = (n) => (d[n] ? L.r2((a.tradePrice / d[n].tradePrice - 1) * 100) : null);
+    const avg = d.slice(1, 21).reduce((s, r) => s + r.accTradePrice, 0) / Math.min(20, d.length - 1);
+    Object.assign(x, { day: lastDay, close: a.tradePrice, d1: ret(1), d5: ret(5), d20: ret(20), value: eok(a.accTradePrice), valueX: avg > 0 ? L.r2(a.accTradePrice / avg, 1) : null });
+  }
+  // 수급은 주식 수 × 그날 가격으로 어림한 금액. 모두 0이면 아직 집계 전이라 비워 둔다
+  const f = inv.filter((r) => r.date.slice(0, 10) <= lastDay && (r.foreignStraightPurchaseVolume || r.institutionStraightPurchaseVolume));
+  if (f[0]?.date.slice(0, 10) === lastDay) {
+    const sum = (k, n) => eok(f.slice(0, n).reduce((s, r) => s + (r[k] || 0) * r.tradePrice, 0));
+    Object.assign(x, { frg: sum('foreignStraightPurchaseVolume', 1), inst: sum('institutionStraightPurchaseVolume', 1), frg5: f.length >= 5 ? sum('foreignStraightPurchaseVolume', 5) : null, inst5: f.length >= 5 ? sum('institutionStraightPurchaseVolume', 5) : null });
+  }
+}
+async function news(x, since) {
+  try {
+    const rows = await L.daum(`/content/news?page=1&perPage=20&category=stock&searchType=all&keyword=A${x.code}&pagination=true`);
+    const seen = new Set();
+    x.news = rows.filter((r) => r.createdAt >= since && !WIDE.test(r.title)).map((r) => ({ title: L.decode(r.title), sum: L.decode(r.summary || '').slice(0, 300), src: r.cpKorName, at: r.createdAt.slice(0, 16), link: 'https://v.daum.net/v/' + r.newsId, hit: r.title.includes(x.name) }))
+      .filter((r) => (r.hit || r.sum.includes(x.name)) && !seen.has(r.title.slice(0, 18)) && seen.add(r.title.slice(0, 18)))
+      .sort((a, b) => b.hit - a.hit || (a.at < b.at ? 1 : -1)).slice(0, mode === 'company' ? 8 : 4);
+  } catch (e) { miss('뉴스', e); x.news = null; }
+}
+// 금융감독원 DART 날짜별 전체 공시 → 회사 고유번호로 우리 종목에 붙인다
+async function disclosures(byCorp, from, today) {
+  let total = 0;
+  for (let t = Date.parse(from); t <= Date.parse(today); t += 864e5) {
+    const day = new Date(t).toISOString().slice(0, 10).replace(/-/g, '.');
+    for (let p = 1; p <= 25; p++) {
+      const h = await L.text(`https://dart.fss.or.kr/dsac001/search.ax?selectDate=${day}&pageGrouping=A&mdayCnt=0&sort=&series=&currentPage=${p}`);
+      const rows = h.split('<tr>').slice(1).filter((r) => /rcpNo=/.test(r));
+      for (const r of rows) {
+        const x = byCorp.get((r.match(/openCorpInfoNew\('(\d+)'/) || [])[1]); total++;
+        if (!x) continue;
+        const no = r.match(/rcpNo=(\d+)/)[1], title = L.decode((r.match(/id="r_\d+"[^>]*>([\s\S]*?)<\/a>/) || [])[1] || ''), hm = (r.match(/(\d\d:\d\d)/) || [])[1] || '';
+        const at = `${day.replace(/\./g, '-')} ${hm}`;
+        if (title && !DULL.test(title) && !x.disc.some((d) => d.link.includes(no))) x.disc.push({ title, src: 'DART 공시', at, link: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${no}` });
+      }
+      if (rows.length < 100) break;
+      await L.sleep(250);
+    }
+  }
+  if (!total) throw new Error('DART 목록이 비었거나 형식이 바뀜');
+}
+// 금액이 중요한 공시는 본문에서 핵심 줄만 덧붙인다(계약금액·매출 대비·상대 등)
+const BIG = /공급계약|시설투자|자기주식|영업\(잠정\)실적|영업실적|유형자산|무상증자|유상증자|현금ㆍ현물배당|현금ㆍ현물 배당|임상시험|품목허가|주식소각/;
+async function detail(d) {
+  try {
+    const no = d.link.split('=')[1], main = await L.text(d.link, {}, 2), m = main.match(/viewDoc\("(\d+)", "(\d+)", "(\d*)", "(\d*)", "(\d*)", "([^"]*)"/);
+    if (!m) return;
+    const t = L.decode((await L.text(`https://dart.fss.or.kr/report/viewer.do?rcpNo=${no}&dcmNo=${m[2]}&eleId=${m[3] || 0}&offset=${m[4] || 0}&length=${m[5] || 0}&dtd=${m[6]}`, {}, 2)).replace(/<style[\s\S]*?<\/style>/gi, ' '));
+    const one = (re) => (t.match(re) || [])[1]?.trim();
+    const sum = one(/계약금액(?:\(원\)|총액\(원\))? ?([0-9][0-9,]{6,})/), rate = one(/매출액 ?대비\(%\) ?([0-9.,]+)/), who = one(/계약상대(?:방)? (.{2,40}?) - /);
+    // 계약은 금액·매출 대비·상대, 나머지는 본문 앞부분(정정이면 정정 사유부터)
+    d.body = sum && /공급계약/.test(d.title) ? `계약금액 ${eok(+sum.replace(/,/g, '')).toLocaleString('en-US')}억원${rate ? `(매출 대비 ${rate}%)` : ''}${who ? ` 상대 ${who}` : ''}${/최초 계약|변경계약/.test(t) ? ' · 기존 계약의 변경' : ''}`
+      : t.slice(Math.max(0, t.includes('정정사유') ? t.indexOf('정정사유') : t.indexOf(' 1. '))).slice(0, 220);
+  } catch (e) { miss('공시 본문', e); }
+}
+async function reports(byCode, from, today) {
+  for (let p = 1; p <= 4; p++) {
+    const h = await L.text(`https://consensus.hankyung.com/analysis/list?skinType=business&sdate=${from}&edate=${today}&now_page=${p}&pagenum=80`);
+    const rows = h.slice(h.indexOf('<tbody')).split(/<tr[\s>]/).slice(1);
+    for (const r of rows) {
+      const td = [...r.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]);
+      const title = L.decode((td[1]?.match(/<a [^>]*>([\s\S]*?)<\/a>/) || [])[1] || ''), x = byCode.get((title.match(/\((\d{6})\)/) || [])[1]);
+      const id = (r.match(/report_idx=(\d+)/) || [])[1];
+      if (!x || !id || x.rep.some((q) => q.link.endsWith('=' + id))) continue;
+      const target = +L.decode(td[2] || '').replace(/,/g, '') || null;
+      x.rep.push({ title: title.replace(/^.*?\(\d{6}\)\s*/, ''), src: L.decode(td[5] || '') + ' 리포트', at: L.decode(td[0]), target, view: L.decode(td[3] || '') || null, link: `https://consensus.hankyung.com/analysis/downpdf?report_idx=${id}` });
+    }
+    if (rows.length < 80) break;
+  }
+}
+
+(async () => {
+  const now = Date.now(), today = L.kst(now).slice(0, 10);
+  const days = await L.closedDays(6, now), lastDay = days[0].day;
+  // 직전 거래일 장이 끝난 뒤부터의 소식. 앱에서 보는 자료는 조금 더 길게(닷새 전 거래일부터)
+  const sinceDay = mode === 'company' ? days[4].day : lastDay, since = sinceDay + (mode === 'company' ? ' 00:00' : ' 15:00');
+  for (const x of list) Object.assign(x, { disc: [], rep: [], news: [] });
+  await L.pool(list, 6, async (x) => { await prices(x, lastDay); await news(x, since); });
+  await disclosures(new Map(list.filter((x) => x.corp).map((x) => [x.corp, x])), sinceDay, today).catch((e) => { miss('공시', e); });
+  await L.pool(list.flatMap((x) => x.disc).filter((d) => d.at >= since && BIG.test(d.title)).slice(0, 120), 3, detail);
+  await reports(new Map(list.map((x) => [x.code, x])), sinceDay, today).catch((e) => miss('리포트', e));
+
+  // 근거 번호: 뉴스 n, 공시 d, 리포트 r. AI는 이 번호로만 근거를 댄다
+  const c = { n: 0, d: 0, r: 0 }, tag = (k, a) => (a || []).forEach((i) => { i.id = k + (++c[k]); });
+  for (const x of list) { x.disc = x.disc.filter((i) => i.at >= since); tag('n', x.news); tag('d', x.disc); tag('r', x.rep); }
+  const priced = list.filter((x) => x.d1 != null).length, flowed = list.filter((x) => x.frg != null).length;
+  const s = (v, u = '') => (v == null ? '모름' : (v > 0 ? '+' : '') + v + u);
+  const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배) | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
+  const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
+  fs.mkdirSync('work', { recursive: true });
+  const files = [...L.chunks(fs, 'stocks', rows), ...L.chunks(fs, 'stock-news', notes)];
+  fs.writeFileSync('work/stocks.json', JSON.stringify({ v: 1, at: new Date(now).toISOString(), day: lastDay, since, errors, files, stocks: list.map(({ corp, mk, ...x }) => x) }));
+  console.log(mode, '종목', list.length, '시세', priced, '수급', flowed, '뉴스', c.n, '공시', c.d, '리포트', c.r, '기준', lastDay, since, JSON.stringify(errors), files.join(' '));
+  if (priced < list.length * 0.8) { console.error('시세를 못 받은 종목이 너무 많음'); process.exit(1); }
+})().catch((e) => { console.error(e); process.exit(1); });
