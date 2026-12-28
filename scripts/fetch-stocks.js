@@ -71,7 +71,7 @@ async function openDart(byCorp, from, today) {
   if (!KEY) throw new Error('OpenDART 키가 없음');
   const d8 = (d) => d.replace(/-/g, '');
   for (let p = 1, last = 1; p <= last && p <= 80; p++) {
-    const j = await L.json(`${API}list.json?crtfc_key=${KEY}&bgn_de=${d8(from)}&end_de=${d8(today)}&page_no=${p}&page_count=100`);
+    const j = await L.json(`${API}list.json?crtfc_key=${KEY}&bgn_de=${d8(from)}&end_de=${d8(today)}&page_no=${p}&page_count=100`).catch(() => { throw new Error('OpenDART 연결 실패'); });   // 원래 오류 글은 버린다(키가 섞이지 않게)
     if (j.status === '013') return;   // 그 기간에 공시가 없음
     if (j.status !== '000') throw new Error('OpenDART ' + j.status);
     last = j.total_page;
@@ -85,7 +85,7 @@ async function openDart(byCorp, from, today) {
 // 공시 원문(압축 파일)에서 첫 문서만 글로
 async function openDoc(no) {
   if (!KEY) throw new Error('OpenDART 키가 없음');
-  const r = await fetch(`${API}document.xml?crtfc_key=${KEY}&rcept_no=${no}`, { signal: AbortSignal.timeout(20000) }), b = Buffer.from(await r.arrayBuffer());
+  const r = await fetch(`${API}document.xml?crtfc_key=${KEY}&rcept_no=${no}`, { signal: AbortSignal.timeout(20000) }).catch(() => { throw new Error('OpenDART 연결 실패'); }), b = Buffer.from(await r.arrayBuffer());
   const end = b.lastIndexOf(Buffer.from('PK\x05\x06', 'latin1')); if (end < 0) throw new Error('OpenDART 원문 없음');
   const c = b.readUInt32LE(end + 16), size = b.readUInt32LE(c + 20), at = b.readUInt32LE(c + 42), start = at + 30 + b.readUInt16LE(at + 26) + b.readUInt16LE(at + 28), raw = b.subarray(start, start + size);
   const doc = b.readUInt16LE(c + 10) ? require('zlib').inflateRawSync(raw) : raw;
@@ -139,7 +139,7 @@ async function reports(byCode, from, today) {
     const old = list.map((x) => { try { const o = JSON.parse(fs.readFileSync(`company/${x.code}.json`, 'utf8')); return o.discOk ? o : null; } catch { return null; } });
     if (old.every(Boolean)) {   // 하나라도 없으면 처음부터 다 읽는다
       dartFrom = old.map((o) => L.kst(Date.parse(o.at)).slice(0, 10)).reduce((p, q) => (p < q ? p : q)); if (dartFrom < sinceDay) dartFrom = sinceDay;
-      list.forEach((x, i) => { x.disc = old[i].items.filter((d) => d.kind === '공시' && d.at >= since && /rcpNo=/.test(d.link)).map(({ title, src, at, link, body }) => ({ title, src, at, link, body })); });
+      list.forEach((x, i) => { x.disc = old[i].items.filter((d) => d.kind === '공시' && late(d) && /rcpNo=/.test(d.link)).map(({ title, src, at, link, body }) => ({ title, src, at, link, body })); });
     }
   }
   const byCorp = new Map(list.filter((x) => x.corp).map((x) => [x.corp, x]));
@@ -147,7 +147,8 @@ async function reports(byCode, from, today) {
     // 둘 다 막히면 다음 금융(코스콤 공시)에서 종목별로 받는다
     miss('DART', e); console.error('DART:', e.message, '→ 다음 금융 공시로');
     await L.pool(list, 6, async (x) => {
-      try { x.disc = x.disc.length ? x.disc : (await L.daum(`/api/disclosures?symbolCode=A${x.code}&page=1&perPage=10`)).filter((d) => !DULL.test(d.title)).map((d) => ({ title: L.decode(d.title).replace(/^\S*\(주\)\S*\s+/, ''), src: '거래소 공시', at: d.createdAt.slice(0, 16), link: `https://finance.daum.net/quotes/A${x.code}#disclosures` })); }
+      try { const more = (await L.daum(`/api/disclosures?symbolCode=A${x.code}&page=1&perPage=10`)).filter((d) => !DULL.test(d.title)).map((d) => ({ title: L.decode(d.title).replace(/^\S*\(주\)\S*\s+/, ''), src: '거래소 공시', at: d.createdAt.slice(0, 16), link: `https://finance.daum.net/quotes/A${x.code}#disclosures` }));
+        x.disc.push(...more.filter((d) => !x.disc.some((o) => o.title === d.title && o.at.slice(0, 10) === d.at.slice(0, 10)))); }
       catch (err) { miss('공시', err); }
     });
   });
