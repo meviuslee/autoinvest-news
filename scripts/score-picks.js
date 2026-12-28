@@ -31,7 +31,7 @@ const F = 'score/picks.json';
       if (got.length < picks.length && closedList.indexOf(b.day) < 5) { console.error(b.day, '추천 종목 가격이 빠져 다음에 다시'); continue; }   // 닷새가 지나도 없으면(거래정지 등) 있는 것만
       if (!got.length) continue;
       const base = avg(all);
-      st.days.push({ day: b.day, late: L.kst(Date.parse(b.generatedAt)) > b.day + 'T09:05', picks, avg: L.r2(avg(got.map((p) => p.r)), 5), base: L.r2(base, 5), beat: got.filter((p) => p.r > base).length, n: got.length });
+      st.days.push({ day: b.day, late: L.kst(Date.parse(b.generatedAt)) > b.day + 'T09:05', picks, avg: L.r2(avg(got.map((p) => p.r)), 5), ...(b.first?.picks && { first: L.r2(avg(b.first.picks.map(ret).filter((r) => r != null)), 5) }), base: L.r2(base, 5), beat: got.filter((p) => p.r > base).length, n: got.length });
     }
   }
   st.days.sort((a, b) => (a.day < b.day ? -1 : 1));

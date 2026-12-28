@@ -22,6 +22,12 @@ const US = [['NVDA', '엔비디아', '반도체·AI'], ['AVGO', '브로드컴', 
   ['AAPL', '애플', '스마트폰·부품'], ['MSFT', '마이크로소프트', '플랫폼'], ['GOOGL', '알파벳', '플랫폼'], ['META', '메타', '플랫폼'], ['AMZN', '아마존', '플랫폼'], ['ORCL', '오라클', 'AI 데이터센터'],
   ['TSLA', '테슬라', '전기차·2차전지'], ['GM', 'GM', '자동차'], ['ALB', '앨버말', '리튬·2차전지'], ['FSLR', '퍼스트솔라', '태양광'], ['GEV', 'GE버노바', '전력기기'], ['ETN', '이튼', '전력기기'], ['VST', '비스트라', '전력·원전'], ['CCJ', '카메코', '원전'], ['SMR', '뉴스케일', '원전 SMR'],
   ['LMT', '록히드마틴', '방산'], ['BA', '보잉', '항공'], ['DAL', '델타항공', '항공'], ['CAT', '캐터필러', '기계'], ['NUE', '뉴코', '철강'], ['XOM', '엑슨모빌', '정유'], ['DOW', '다우', '화학'], ['LLY', '일라이릴리', '바이오'], ['EL', '에스티로더', '화장품'], ['NFLX', '넷플릭스', '미디어'], ['JPM', 'JP모건', '은행'], ['COIN', '코인베이스', '가상자산']];
+// 장이 끝난 뒤(시간외) 움직임: 마감 직후 나온 실적·발표는 여기에만 보인다. 마감 가격 대비 %
+async function after(sym) {
+  const r = (await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=5m&includePrePost=true`)).chart.result[0], end = r.meta.tradingPeriods?.regular?.at(-1)?.[0]?.end ?? r.meta.currentTradingPeriod.regular.end, c = r.indicators.quote[0].close;
+  const pick = (f) => r.timestamp.map((t, i) => [t, c[i]]).filter((x) => x[1] > 0 && f(x[0])).at(-1)?.[1], a = pick((t) => t >= end), b = r.meta.regularMarketPrice;
+  return { end, chg: a && b && Date.now() / 1000 > end ? r2((a / b - 1) * 100) : null };
+}
 // 한국 관련 밤사이 가격(미국·일본 거래)
 const LINK = [['EWY', '한국 ETF(미국 상장)'], ['KORU', '한국 3배 ETF'], ['SKM', 'SK텔레콤 ADR'], ['KEP', '한국전력 ADR'], ['PKX', '포스코 ADR'], ['KB', 'KB금융 ADR'], ['SHG', '신한지주 ADR'], ['CPNG', '쿠팡'], ['NIY=F', '닛케이 선물(엔)'], ['FXI', '중국 대형주 ETF']];
 // 미국 경제지표 일정(앞으로 사흘, 한국 시각)과 큰 회사 실적 발표
@@ -75,6 +81,9 @@ async function yahoo(sym, range = '2mo') {
     });
     out[key].sort((a, b) => b.chgPct - a.chgPct);
   }
+  // 미국장 마감 기준인지 확인해 적어 둔다
+  try { const { end } = await after('SPY'); const d = out.etf.map((x) => x.date).sort().at(-1); out.usSession = { date: d, closeKst: L.kst(end * 1000).slice(0, 16).replace('T', ' '), closed: Date.now() / 1000 > end }; } catch (e) { out.errors.push('미국장 마감 ' + e.message); }
+  await L.pool(out.stocks, 5, async (x) => { try { const { chg } = await after(x.sym); if (chg != null) x.afterPct = chg; } catch (e) { out.errors.push(`${x.sym} 시간외 ${e.message}`); } });
   await calendar(out).catch((e) => out.errors.push('경제일정 ' + e.message));
   await earnings(out).catch((e) => out.errors.push('실적일정 ' + e.message));
   for (const ix of ['KOSPI', 'KOSDAQ']) {

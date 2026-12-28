@@ -1,0 +1,20 @@
+name: brief-refresh-timer
+# 새벽 브리프가 올라오면 깨워진다. 08:30까지 기다렸다가 morning.yml을 다시 불러 추천을 재확인한다.
+# GitHub 예약 실행은 몇 시간씩 늦어서 시각을 맞추려고 이렇게 한다(공개 저장소라 무료).
+on:
+  workflow_dispatch:
+concurrency: brief-refresh-timer
+permissions:
+  actions: write
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          left=$(( $(TZ=Asia/Seoul date -d '08:30' +%s) - $(date +%s) ))
+          echo "08:30까지 ${left}초"
+          if [ "$left" -lt 0 ] || [ "$left" -gt 8400 ]; then echo '기다릴 때가 아님'; exit 0; fi
+          sleep "$left"
+          gh workflow run morning.yml --ref main -R ${{ github.repository }}

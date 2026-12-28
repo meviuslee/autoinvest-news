@@ -18,19 +18,23 @@ const FEEDS = [
   ['US', 'Yahoo 반도체', 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=NVDA,MU,AMD,TSM,AVGO,INTC&region=US&lang=en-US'],
   ['US', 'Yahoo 전기차·전력', 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=TSLA,ALB,FSLR,GEV,VST,CCJ&region=US&lang=en-US'],
   ['US', 'SEC', 'https://www.sec.gov/news/pressreleases.rss'],
-  ['KR', '연합뉴스 경제', 'https://www.yna.co.kr/rss/economy.xml'],
-  ['KR', '연합뉴스 정치', 'https://www.yna.co.kr/rss/politics.xml', 15],
-  ['KR', '연합뉴스 증권', 'https://www.yna.co.kr/rss/market.xml'],
-  ['KR', '연합뉴스 산업', 'https://www.yna.co.kr/rss/industry.xml'],
+  // 연합뉴스·매일경제는 'AI 활용 금지'라 뺐다(2026-12-28). 아래 세 곳은 본문까지 읽는다(fetch-body.js)
+  ['KR', '아시아경제 증권', 'https://www.asiae.co.kr/rss/stock.htm'],
+  ['KR', '아시아경제 산업', 'https://www.asiae.co.kr/rss/industry-IT.htm'],
+  ['KR', '아시아경제 경제', 'https://www.asiae.co.kr/rss/economy.htm', 30],
+  ['KR', '아시아경제 국제', 'https://www.asiae.co.kr/rss/world.htm', 30],
+  ['KR', '파이낸셜뉴스 증권', 'https://www.fnnews.com/rss/r20/fn_realnews_stock.xml'],
+  ['KR', '파이낸셜뉴스 산업', 'https://www.fnnews.com/rss/r20/fn_realnews_industry.xml'],
+  ['KR', '파이낸셜뉴스 경제', 'https://www.fnnews.com/rss/r20/fn_realnews_economy.xml', 25],
+  ['KR', '파이낸셜뉴스 국제', 'https://www.fnnews.com/rss/r20/fn_realnews_international.xml', 25],
+  ['KR', '헤럴드경제 금융', 'https://biz.heraldcorp.com/rss/google/finance', 25],
   ['KR', '한국경제 경제', 'https://www.hankyung.com/feed/economy', 25],
   ['KR', '한국경제 증권', 'https://www.hankyung.com/feed/finance'],
   ['KR', '한국경제 산업', 'https://www.hankyung.com/feed/it'],
   ['KR', '한국경제 국제', 'https://www.hankyung.com/feed/international', 25],
-  ['KR', '매일경제 증권', 'https://www.mk.co.kr/rss/50200011/', 30],
-  ['KR', '매일경제 기업', 'https://www.mk.co.kr/rss/50100032/', 30],
   ['KR', '기획재정부', 'https://www.moef.go.kr/com/detailRssTagService.do?bbsId=MOSFBBS_000000000028'],
 ];
-const decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+const decode = (s) => s.replace(/&(?:amp;)?#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
 const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? decode(m[1]) : ''; };
 (async () => {
@@ -44,7 +48,7 @@ const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</$
       const xml = await r.text(); let n = 0;
       for (const it of xml.split(/<item[\s>]/).slice(1)) {
         const title = tag(it, 'title'), link = tag(it, 'link') || (it.match(/<guid[^>]*>([^<]+)/) || [])[1] || '';
-        const date = Date.parse(tag(it, 'pubDate') || tag(it, 'dc:date') || '');
+        const when = tag(it, 'pubDate') || tag(it, 'dc:date') || '', date = Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(when) ? when.slice(0, 16).replace(' ', 'T') + '+09:00' : when);   // 시간대가 없으면 한국 시각
         if (!title || (date && (date < since || date > Date.now() + 10 * 60e3))) continue;
         const same = title.replace(/\W|\s/g, '') ? title.replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 24) : title;   // 여러 피드에 같은 기사
         if (seen.has(same)) continue; seen.add(same);

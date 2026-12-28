@@ -33,6 +33,13 @@ async function prices(x, lastDay) {
     Object.assign(x, { frg: sum('foreignStraightPurchaseVolume', 1), inst: sum('institutionStraightPurchaseVolume', 1), frg5: f.length >= 5 ? sum('foreignStraightPurchaseVolume', 5) : null, inst5: f.length >= 5 ? sum('institutionStraightPurchaseVolume', 5) : null });
   }
 }
+// 08:30 재확인 때만: 장 시작 전 거래(넥스트레이드 08:00~08:50) 가격이 보이면 전일 종가 대비 %. 안 보이면 비워 둔다
+async function preMarket(x, today) {
+  try {
+    const j = await L.json(`https://finance.daum.net/api/quotes/A${x.code}?summary=false`, { Referer: 'https://finance.daum.net/' }, 1), t = String(j.tradeTime || '').padStart(6, '0');
+    if (j.tradeDate === today.replace(/-/g, '') && t >= '080000' && t < '090000' && j.tradePrice > 0 && x.close > 0) x.pre = L.r2((j.tradePrice / x.close - 1) * 100);
+  } catch (e) { miss('장전 가격', e); }
+}
 const same = (t) => t.replace(/\[[^\]]*\]/g, '').replace(/[^0-9A-Za-z가-힣]/g, '').slice(0, 16);   // 여러 언론사의 같은 소식
 async function news(x, since) {
   try {
@@ -132,7 +139,7 @@ async function reports(byCode, from, today) {
   const sinceDay = mode === 'company' ? days[4].day : lastDay, since = sinceDay + (mode === 'company' ? ' 00:00' : ' 15:30');
   const late = (d) => d.at >= (d.at.length > 10 ? since : sinceDay);   // 시각을 모르는 공시는 날짜로만
   for (const x of list) Object.assign(x, { disc: [], rep: [], news: [] });
-  await L.pool(list, 6, async (x) => { await prices(x, lastDay); await news(x, since); });
+  await L.pool(list, 6, async (x) => { await prices(x, lastDay); await news(x, since); if (process.env.REFRESH) await preMarket(x, today); });
   // 앞서 만든 종목별 파일이 있으면 그 뒤 날짜만 새로 읽는다
   let dartFrom = sinceDay;
   if (mode === 'company') {
@@ -160,7 +167,7 @@ async function reports(byCode, from, today) {
   for (const x of list) { x.disc = x.disc.filter(late); tag('n', x.news); tag('d', x.disc); tag('r', x.rep); }
   const priced = list.filter((x) => x.d1 != null).length, flowed = list.filter((x) => x.frg != null).length;
   const s = (v, u = '') => (v == null ? '모름' : (v > 0 ? '+' : '') + v + u);
-  const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배) | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
+  const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')}${x.pre != null ? ` 오늘 장전 ${s(x.pre, '%')}` : ''} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배) | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
   const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.id[0] === 'd' && i.at.length === 10 ? ' (낸 시각 모름 — 장중에 이미 반영됐을 수 있음)' : ''}${i.kind === 'old' ? ' (직전 거래일 발간 — 이미 반영됐을 수 있음)' : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
   fs.mkdirSync('work', { recursive: true });
   const files = [...L.chunks(fs, 'stocks', rows), ...L.chunks(fs, 'stock-news', notes)];

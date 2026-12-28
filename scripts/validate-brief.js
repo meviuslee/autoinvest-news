@@ -7,6 +7,8 @@ const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const fail = (m) => { console.error('검사 실패:', m); process.exit(1); };
 let b; try { b = JSON.parse(fs.readFileSync('work/brief.json', 'utf8')); } catch (e) { fail('JSON 아님: ' + e.message); }
 let stocks = { stocks: [] }; try { stocks = JSON.parse(fs.readFileSync('work/stocks.json', 'utf8')); } catch { console.error('종목 자료 없음(글만 검사)'); }
+let read = { read: 0, nums: {} }; try { read = JSON.parse(fs.readFileSync('work/body-nums.json', 'utf8')); } catch { console.error('본문 자료 없음'); }
+let first = null; try { first = JSON.parse(fs.readFileSync('work/first.json', 'utf8')); } catch { /* 첫 브리프 */ }   // 08:30 재확인이면 새벽 브리프
 const market = JSON.parse(fs.readFileSync('work/market.json', 'utf8'));
 const news = JSON.parse(fs.readFileSync('work/news.json', 'utf8'));
 const str = (x, min = 1) => typeof x === 'string' && x.length >= min;
@@ -31,7 +33,7 @@ for (const x of Array.isArray(b.picks) ? b.picks : []) {
   const c = String(x?.code ?? x), st = byCode.get(c);
   if (!picks.includes(c) || pickInfo[c]) continue;
   const items = new Map((st ? [...(st.news || []), ...st.disc, ...st.rep] : []).map((i) => [i.id, i]));
-  const known = [...marketNums, ...nums(st && { ...st, news: 0, disc: 0, rep: 0 }), ...[...items.values()].flatMap((i) => inText((i.title + ' ' + (i.body || '') + ' ' + (i.sum || '') + ' ' + (i.target || '')).replace(/(\d),(?=\d{3})/g, '$1')))];
+  const known = [...Object.values(read.nums).filter((x) => x.codes.includes(c)).flatMap((x) => x.nums), ...marketNums, ...nums(st && { ...st, news: 0, disc: 0, rep: 0 }), ...[...items.values()].flatMap((i) => inText((i.title + ' ' + (i.body || '') + ' ' + (i.sum || '') + ' ' + (i.target || '')).replace(/(\d),(?=\d{3})/g, '$1')))];
   const pick = (arr) => (Array.isArray(arr) ? arr : []).filter((g) => items.has(g?.id)).slice(0, 3).map((g) => { const i = items.get(g.id); return { title: i.title, src: i.src, at: i.at, link: i.link, note: honest(g.note, known).slice(0, 160) }; });
   const why = honest(x?.why, known); if (why !== String(x?.why || '').trim()) cut.push(c);
   pickWhy[c] = why || '수치를 확인하지 못해 이유 글을 뺐어요.';
@@ -56,7 +58,8 @@ for (const m of text.matchAll(/([+-]?\d+(?:\.\d+)?)\s*(%|bp|배)/g)) {
   if (!known.some((k) => (!sg || !k || Math.sign(k) === sg) && (Math.abs(Math.abs(k) - v) <= 0.011 || (m[2] === '%' && Math.abs(Math.abs(k) - v) <= 0.051)))) bad.push(m[0]);
 }
 if (bad.length > 2) fail('market.json에 없는 숫자: ' + bad.join(', '));
-const out = { v: 1, day, generatedAt: new Date().toISOString(), model: process.env.MODEL || null, market, articles: news.length, stockItems: stocks.stocks.reduce((n, x) => n + (x.news || []).length + x.disc.length + x.rep.length, 0), unverified: bad, whyCut: cut, ...Object.fromEntries(['headline', 'summary', 'us', 'usSectors', 'macro', 'koreaBias', 'picks', 'pickWhy', 'pickNames', 'pickInfo', 'korea', 'watch', 'risks', 'sources'].map((k) => [k, b[k]])) };   // AI가 쓴 것은 이 칸만 옮긴다(날짜·시각·시장 숫자는 덮어쓸 수 없다)
+if (first && !process.env.ALLOW_LATE && (first.day !== day || new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16) >= '09:00')) { console.log('::warning::재확인이 늦어 새벽 브리프를 그대로 둔다'); process.exit(0); }
+const out = { v: 1, day, generatedAt: new Date().toISOString(), model: process.env.MODEL || null, market, articles: news.length, bodies: read.read, ...(first && { rev: 2, first: { at: first.generatedAt, picks: first.picks }, changed: picks.filter((c) => !first.picks.includes(c)), changeNote: honest(b.changeNote, [...marketNums, ...nums(stocks.stocks.map(({ news: _n, disc: _d, rep: _r, ...x }) => x)), ...stocks.stocks.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep]).flatMap((i) => inText((i.title + ' ' + (i.body || '')).replace(/(\d),(?=\d{3})/g, '$1')))]).slice(0, 200) }), stockItems: stocks.stocks.reduce((n, x) => n + (x.news || []).length + x.disc.length + x.rep.length, 0), unverified: bad, whyCut: cut, ...Object.fromEntries(['headline', 'summary', 'us', 'usSectors', 'macro', 'koreaBias', 'picks', 'pickWhy', 'pickNames', 'pickInfo', 'korea', 'watch', 'risks', 'sources'].map((k) => [k, b[k]])) };   // AI가 쓴 것은 이 칸만 옮긴다(날짜·시각·시장 숫자는 덮어쓸 수 없다)
 fs.mkdirSync('brief', { recursive: true });
 fs.writeFileSync(`brief/${day}.json`, JSON.stringify(out, null, 1));
 fs.writeFileSync('brief-latest.json', JSON.stringify(out));
