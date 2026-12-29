@@ -15,10 +15,10 @@ const str = (x, min = 1) => typeof x === 'string' && x.length >= min;
 for (const k of ['headline', 'summary', 'us', 'macro', 'korea']) if (!str(b[k], k === 'headline' ? 5 : 20)) fail(k);
 if (!b.koreaBias || typeof b.koreaBias !== 'object') fail('koreaBias');
 for (const n of KR) if (![-1, 0, 1].includes(b.koreaBias[n])) fail(`koreaBias ${n}`);
-// picks: 후보 목록에 있는 종목만, 중복 없이 최대 5개(코드 문자열 배열로 정리, 이유는 pickWhy)
+// picks: 후보 목록에 있는 종목만, 중복 없이 최대 12개, 순위 순서(1위가 가장 큰 금액) (코드 문자열 배열로 정리, 이유는 pickWhy)
 const cand = new Map(JSON.parse(fs.readFileSync('scripts/kr-candidates.json', 'utf8')).map((x) => [x.code, x.name]));
 const picks = [], pickWhy = {};
-for (const x of Array.isArray(b.picks) ? b.picks : []) { const c = String(x?.code ?? x); if (cand.has(c) && !picks.includes(c) && picks.length < 5) { picks.push(c); pickWhy[c] = String(x?.why || ''); } }
+for (const x of Array.isArray(b.picks) ? b.picks : []) { const c = String(x?.code ?? x); if (cand.has(c) && !picks.includes(c) && picks.length < 12) { picks.push(c); pickWhy[c] = String(x?.why || ''); } }
 // 추천 종목의 호재·주의: 근거 번호(n 뉴스, d 공시, r 리포트)가 실제로 그 종목 자료에 있을 때만 싣는다. 제목·링크는 프로그램이 붙인다
 const byCode = new Map(stocks.stocks.map((x) => [x.code, x]));
 const nums = (o, out = []) => { for (const v of Object.values(o || {})) { if (typeof v === 'number') out.push(v); else if (v && typeof v === 'object') nums(v, out); } return out; };
@@ -59,7 +59,7 @@ for (const m of text.matchAll(/([+-]?\d+(?:\.\d+)?)\s*(%|bp|배)/g)) {
 }
 if (bad.length > 2) fail('market.json에 없는 숫자: ' + bad.join(', '));
 if (first && !process.env.ALLOW_LATE && (first.day !== day || new Date(Date.now() + 9 * 3600e3).toISOString().slice(11, 16) >= '08:50')) { console.log('::warning::재확인이 늦어 새벽 브리프를 그대로 둔다'); process.exit(0); }
-if (first && picks.length < Math.min(5, first.picks.length)) { console.log('::warning::재확인 추천이 모자라 새벽 브리프를 그대로 둔다', picks.length); process.exit(0); }
+if (first && picks.length < Math.min(10, first.picks.length)) { console.log('::warning::재확인 추천이 모자라 새벽 브리프를 그대로 둔다', picks.length); process.exit(0); }
 const out = { v: 1, day, generatedAt: new Date().toISOString(), model: process.env.MODEL || null, market, articles: news.length, bodies: read.read, filings: news.filter((x) => x.source === 'SEC 공시').length, filingsRead: news.filter((x) => x.full).length, preMarket: stocks.stocks.filter((x) => Number.isFinite(x.pre)).length, ...(first && { rev: 2, first: { at: first.generatedAt, picks: first.picks }, changed: picks.filter((c) => !first.picks.includes(c)), changeNote: honest(b.changeNote, [...marketNums, ...nums(stocks.stocks.map(({ news: _n, disc: _d, rep: _r, ...x }) => x)), ...stocks.stocks.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep]).flatMap((i) => inText((i.title + ' ' + (i.body || '')).replace(/(\d),(?=\d{3})/g, '$1')))]).slice(0, 400) }), stockItems: stocks.stocks.reduce((n, x) => n + (x.news || []).length + x.disc.length + x.rep.length, 0), unverified: bad, whyCut: cut, ...Object.fromEntries(['headline', 'summary', 'us', 'usSectors', 'macro', 'koreaBias', 'picks', 'pickWhy', 'pickNames', 'pickInfo', 'korea', 'watch', 'risks', 'sources'].map((k) => [k, b[k]])) };   // AI가 쓴 것은 이 칸만 옮긴다(날짜·시각·시장 숫자는 덮어쓸 수 없다)
 fs.mkdirSync('brief', { recursive: true });
 fs.writeFileSync(`brief/${day}.json`, JSON.stringify(out, null, 1));
