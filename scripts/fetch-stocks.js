@@ -53,8 +53,13 @@ async function news(x, since) {
       .sort((a, b) => b.hit - a.hit || (a.at < b.at ? 1 : -1)).slice(0, mode === 'company' ? 8 : 4);
   } catch (e) { miss('뉴스', e); x.news = null; }
 }
+// 직전 거래일 15:20 뒤에 나온 잠정 실적 공시(시가총액 1조 이상 전부). 앱의 '실적 먼저·실적만' 규칙이 쓴다. 시각을 모르면 넣지 않는다
+const EARN = /잠정\)실적/, corps = new Map(JSON.parse(fs.readFileSync('scripts/kr-companies.json', 'utf8')).filter((x) => x.corp).map((x) => [x.corp, x]));
+function earning(out, x, title, at, since) {
+  if (x && /\d\d:\d\d$/.test(at) && at >= since && EARN.test(title.replace(/\s/g, '')) && !/정정/.test(title) && !out.some((e) => e.code === x.code)) out.push({ code: x.code, name: x.name, at });
+}
 // 금융감독원 DART 날짜별 전체 공시 → 회사 고유번호로 우리 종목에 붙인다
-async function disclosures(byCorp, from, today) {
+async function disclosures(byCorp, from, today, earn = null) {
   if (webDown) throw new Error('홈페이지 건너뜀');
   let total = 0;
   for (let t = Date.parse(from); t <= Date.parse(today); t += 864e5) {
@@ -63,11 +68,12 @@ async function disclosures(byCorp, from, today) {
       const h = await L.text(`https://dart.fss.or.kr/dsac001/search.ax?selectDate=${day}&pageGrouping=A&mdayCnt=0&sort=&series=&currentPage=${p}`);
       const rows = h.split('<tr>').slice(1).filter((r) => /rcpNo=/.test(r));
       for (const r of rows) {
-        const x = byCorp.get((r.match(/openCorpInfoNew\('(\d+)'/) || [])[1]); total++;
-        if (!x) continue;
+        const corp = (r.match(/openCorpInfoNew\('(\d+)'/) || [])[1], x = byCorp.get(corp); total++;
+        if (!x && !corps.has(corp)) continue;
         const no = r.match(/rcpNo=(\d+)/)[1], title = L.decode((r.match(/id="r_\d+"[^>]*>([\s\S]*?)<\/a>/) || [])[1] || ''), hm = (r.match(/(\d\d:\d\d)/) || [])[1] || '';
         const at = `${day.replace(/\./g, '-')} ${hm}`;
-        if (title && !DULL.test(title) && !x.disc.some((d) => d.link.includes(no))) x.disc.push({ title, src: 'DART 공시', at, link: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${no}` });
+        if (earn) earning(earn, corps.get(corp), title, at, `${from} 15:20`);
+        if (x && title && !DULL.test(title) && !x.disc.some((d) => d.link.includes(no))) x.disc.push({ title, src: 'DART 공시', at, link: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${no}` });
       }
       if (rows.length < 100) break;
       await L.sleep(400);
@@ -153,7 +159,8 @@ async function reports(byCode, from, today) {
     }
   }
   const byCorp = new Map(list.filter((x) => x.corp).map((x) => [x.corp, x]));
-  await disclosures(byCorp, dartFrom, today).catch((e) => { console.error('DART 홈페이지:', e.message, '→ OpenDART로'); webDown = true; return openDart(byCorp, dartFrom, today); }).catch(async (e) => {
+  let earn = mode === 'brief' ? [] : null;
+  await disclosures(byCorp, dartFrom, today, earn).catch((e) => { earn = null; console.error('DART 홈페이지:', e.message, '→ OpenDART로'); webDown = true; return openDart(byCorp, dartFrom, today); }).catch(async (e) => {
     // 둘 다 막히면 다음 금융(코스콤 공시)에서 종목별로 받는다
     miss('DART', e); console.error('DART:', e.message, '→ 다음 금융 공시로');
     await L.pool(list, 6, async (x) => {
@@ -174,7 +181,7 @@ async function reports(byCode, from, today) {
   const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.id[0] === 'd' && i.at.length === 10 ? ' (낸 시각 모름 — 장중에 이미 반영됐을 수 있음)' : ''}${i.kind === 'old' ? ' (직전 거래일 발간 — 이미 반영됐을 수 있음)' : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
   fs.mkdirSync('work', { recursive: true });
   const files = [...L.chunks(fs, 'stocks', rows), ...L.chunks(fs, 'stock-news', notes)];
-  fs.writeFileSync('work/stocks.json', JSON.stringify({ v: 1, at: new Date(now).toISOString(), day: lastDay, since, errors, files, stocks: list.map(({ corp, mk, ...x }) => x) }));
-  console.log(mode, '종목', list.length, '시세', priced, '수급', flowed, '뉴스', c.n, '공시', c.d, '리포트', c.r, '기준', lastDay, since, JSON.stringify(errors), files.join(' '), process.env.REFRESH ? '장전 ' + list.filter((x) => x.pre != null).length + ' ' + JSON.stringify(preSeen) : '');
+  fs.writeFileSync('work/stocks.json', JSON.stringify({ v: 1, at: new Date(now).toISOString(), day: lastDay, since, errors, earn, files, stocks: list.map(({ corp, mk, ...x }) => x) }));
+  console.log(mode, '종목', list.length, '시세', priced, '수급', flowed, '뉴스', c.n, '공시', c.d, '리포트', c.r, '기준', lastDay, since, JSON.stringify(errors), files.join(' '), earn ? '실적 ' + earn.map((e) => e.name).join('·') : '실적 모름', process.env.REFRESH ? '장전 ' + list.filter((x) => x.pre != null).length + ' ' + JSON.stringify(preSeen) : '');
   if (priced < list.length * 0.8) { console.error('시세를 못 받은 종목이 너무 많음'); process.exit(1); }
 })().catch((e) => { console.error(e); process.exit(1); });
