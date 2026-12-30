@@ -5,6 +5,7 @@
 // → work/stocks.json(전부) + AI가 읽을 work/stocks-*.txt, work/stock-news-*.txt. 숫자는 이 스크립트만 만든다.
 const fs = require('fs');
 const L = require('./lib');
+const { chart } = require('./chart');
 const mode = process.argv[2] === 'company' ? 'company' : 'brief';
 const cand = new Set(JSON.parse(fs.readFileSync('scripts/kr-candidates.json', 'utf8')).map((x) => x.code));
 const list = JSON.parse(fs.readFileSync('scripts/kr-companies.json', 'utf8')).filter((x) => mode === 'company' || cand.has(x.code));
@@ -18,13 +19,13 @@ const WIDE = /기업공시 \[|장중시황|개장시황|마감시황|시황\]|�
 
 async function prices(x, lastDay) {
   const [days, inv] = await Promise.all([
-    L.daum(`/api/quote/A${x.code}/days?symbolCode=A${x.code}&page=1&perPage=26&pagination=true`).catch((e) => { miss('시세', e); return []; }),
+    L.daum(`/api/quote/A${x.code}/days?symbolCode=A${x.code}&page=1&perPage=${mode === 'brief' ? 260 : 26}&pagination=true`).catch((e) => { miss('시세', e); return []; }),
     L.daum(`/api/investor/days?symbolCode=A${x.code}&page=1&perPage=7&pagination=true`).catch((e) => { miss('수급', e); return []; })]);
   const d = days.filter((r) => r.date.slice(0, 10) <= lastDay && r.tradePrice > 0), a = d[0];
   if (a && a.date.slice(0, 10) === lastDay) {
     const ret = (n) => (d[n] ? L.r2((a.tradePrice / d[n].tradePrice - 1) * 100) : null);
     const avg = d.slice(1, 21).reduce((s, r) => s + r.accTradePrice, 0) / Math.min(20, d.length - 1);
-    Object.assign(x, { day: lastDay, close: a.tradePrice, d1: ret(1), d5: ret(5), d20: ret(20), value: eok(a.accTradePrice), valueX: avg > 0 ? L.r2(a.accTradePrice / avg, 1) : null });
+    Object.assign(x, { day: lastDay, close: a.tradePrice, d1: ret(1), d5: ret(5), d20: ret(20), value: eok(a.accTradePrice), valueX: avg > 0 ? L.r2(a.accTradePrice / avg, 1) : null, ...(mode === 'brief' && { chart: chart(d) }) });
   }
   // 수급은 주식 수 × 그날 가격으로 어림한 금액. 모두 0이면 아직 집계 전이라 비워 둔다
   const f = inv.filter((r) => r.date.slice(0, 10) <= lastDay);
@@ -169,7 +170,7 @@ async function reports(byCode, from, today) {
   for (const x of list) { x.disc = x.disc.filter(late); tag('n', x.news); tag('d', x.disc); tag('r', x.rep); }
   const priced = list.filter((x) => x.d1 != null).length, flowed = list.filter((x) => x.frg != null).length;
   const s = (v, u = '') => (v == null ? '모름' : (v > 0 ? '+' : '') + v + u);
-  const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')}${x.pre != null ? ` 오늘 장전 ${s(x.pre, '%')}` : ''} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배) | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
+  const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')}${x.pre != null ? ` 오늘 장전 ${s(x.pre, '%')}` : ''} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배)${x.chart ? ` | 차트 20일선 ${s(x.chart.m20, '%')} 60일선 ${s(x.chart.m60, '%')}${x.chart.hot.length ? ` 과열(${x.chart.hot.join('·')})` : ''}${x.chart.dip.length ? ` 눌림(${x.chart.dip.join('·')})` : ''}` : ' | 차트 모름'} | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
   const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.id[0] === 'd' && i.at.length === 10 ? ' (낸 시각 모름 — 장중에 이미 반영됐을 수 있음)' : ''}${i.kind === 'old' ? ' (직전 거래일 발간 — 이미 반영됐을 수 있음)' : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
   fs.mkdirSync('work', { recursive: true });
   const files = [...L.chunks(fs, 'stocks', rows), ...L.chunks(fs, 'stock-news', notes)];
