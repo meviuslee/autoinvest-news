@@ -34,9 +34,11 @@ async function prices(x, lastDay) {
   }
 }
 // 08:30 재확인 때만: 장 시작 전 거래(넥스트레이드 08:00~08:50) 가격이 보이면 전일 종가 대비 %. 안 보이면 비워 둔다
+const preSeen = {};   // 장전 가격이 비면 왜 비었는지 기록에 남긴다(2026-12-29·30 두 번 0종목)
 async function preMarket(x, today) {
   try {
     const j = await L.json(`https://finance.daum.net/api/quotes/A${x.code}?summary=false`, { Referer: 'https://finance.daum.net/' }, 1), t = String(j.tradeTime || '').padStart(6, '0');
+    const k = `${j.tradeDate} ${t.slice(0, 2)}시 ${j.marketStatus}`; preSeen[k] = (preSeen[k] || 0) + 1;
     if (j.tradeDate === today.replace(/-/g, '') && t >= '080000' && t < '090000' && j.tradePrice > 0 && x.close > 0) x.pre = L.r2((j.tradePrice / x.close - 1) * 100);
   } catch (e) { miss('장전 가격', e); }
 }
@@ -172,6 +174,6 @@ async function reports(byCode, from, today) {
   fs.mkdirSync('work', { recursive: true });
   const files = [...L.chunks(fs, 'stocks', rows), ...L.chunks(fs, 'stock-news', notes)];
   fs.writeFileSync('work/stocks.json', JSON.stringify({ v: 1, at: new Date(now).toISOString(), day: lastDay, since, errors, files, stocks: list.map(({ corp, mk, ...x }) => x) }));
-  console.log(mode, '종목', list.length, '시세', priced, '수급', flowed, '뉴스', c.n, '공시', c.d, '리포트', c.r, '기준', lastDay, since, JSON.stringify(errors), files.join(' '));
+  console.log(mode, '종목', list.length, '시세', priced, '수급', flowed, '뉴스', c.n, '공시', c.d, '리포트', c.r, '기준', lastDay, since, JSON.stringify(errors), files.join(' '), process.env.REFRESH ? '장전 ' + list.filter((x) => x.pre != null).length + ' ' + JSON.stringify(preSeen) : '');
   if (priced < list.length * 0.8) { console.error('시세를 못 받은 종목이 너무 많음'); process.exit(1); }
 })().catch((e) => { console.error(e); process.exit(1); });
