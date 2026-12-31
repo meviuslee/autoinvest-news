@@ -1,0 +1,570 @@
+{
+ "v": 1,
+ "day": "2026-12-31",
+ "generatedAt": "2026-12-31T20:30:47.386Z",
+ "model": "claude-opus-5-5",
+ "articles": 513,
+ "regions": {
+  "US": 124,
+  "KR": 389
+ },
+ "summary": "연말 시장은 트럼프 대통령의 이란 재공습 검토로 유가가 급반등하고, 매파적 FOMC 의사록(추가 금리 인상, 일부 빅스텝 거론)과 맞물려 미 10년물 금리가 2001년 이후 처음으로 5%를 넘긴 채 마감했다. 미국은 정제 구리에 15%(2028년 30%) 232조 관세를 기습 부과해 구리 가격이 급등했고, 중국산 커넥티드 차량 진입 금지법 서명과 1월 2일 발효되는 반도체 수출통제 현대화법으로 미·중 기술·무역 갈등이 제도화되는 흐름이다. 민주당의 의회 장악으로 월가 규제와 관세·세액공제 불확실성이 커졌다. 국내는 물가가 3% 안팎으로 높아지고 한은 긴축 기조가 이어지는 가운데 외국인 순매도 속 반도체 독주가 약해지고 있으며, 방산 실적 이벤트와 정부의 AI 투자 확대가 눈에 띈다.",
+ "sectors": {
+  "kr": [
+   {
+    "name": "반도체",
+    "score": 0,
+    "reason": "미국 수출통제 현대화법 발효, 중국 희토류 보복 가능성, 마이크론 약세, 외국인 대규모 순매도는 악재다. 반면 내년 반도체 주도에 대한 국내 기대와 AI 수요 견조론도 여전해 방향이 엇갈린다.",
+    "risk": [
+     "수출통제",
+     "중국 희토류 보복",
+     "미 금리 인상"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123110004752431",
+     "https://seekingalpha.com/news/4687867-micron-stock-on-track-for-first-9-day-losing-streak-since-2015?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
+     "https://www.fnnews.com/news/202612310717082132"
+    ]
+   },
+   {
+    "name": "은행",
+    "score": 1,
+    "reason": "하나·국민 등 주요 은행이 새해부터 신용대출·주담대 제한을 풀어 대출 성장 여지가 생겼다. 한은의 긴축 기조도 순이자마진 방어에 우호적이다. 조달비용 상승과 해킹 사고는 부담이다.",
+    "risk": [
+     "가계대출 규제",
+     "조달비용 상승",
+     "금융 보안사고"
+    ],
+    "sources": [
+     "https://biz.heraldcorp.com/article/10985659",
+     "https://biz.heraldcorp.com/article/10984970",
+     "https://view.asiae.co.kr/article/2026123018243175713"
+    ]
+   },
+   {
+    "name": "자동차",
+    "score": 0,
+    "reason": "미국의 중국산 차량 진입 금지법은 미국 시장 경쟁 완화 요인이다. 다만 국내에서는 중국 브랜드 5곳이 추가 진출하며 점유율 압박이 커지고 미국 관세도 남아 있어 영향이 상쇄된다.",
+    "risk": [
+     "미국 관세",
+     "중국차 국내 공세",
+     "대미투자 세액공제 불확실성"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123114051624106",
+     "https://view.asiae.co.kr/article/2026123015580423353",
+     "https://www.fnnews.com/news/202612311703218059"
+    ]
+   },
+   {
+    "name": "건설",
+    "score": -1,
+    "reason": "물가 3% 안팎과 한은 긴축 기조로 금리 부담이 지속되고, 지방을 중심으로 오피스텔·상가 기준시가가 2년째 하락하는 등 부동산 경기가 약하다.",
+    "risk": [
+     "금리 인상",
+     "부동산 규제",
+     "지방 부동산 침체"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612310930426596",
+     "https://www.fnnews.com/news/202612311029051058"
+    ]
+   },
+   {
+    "name": "증권",
+    "score": 0,
+    "reason": "거래대금 1경 원 돌파, ETF 순자산 400조 원, 발행어음·IMA 인기는 긍정적이다. 그러나 하반기 급락에 따른 변동성, 외국인 이탈, 가상자산 침체와 네이버·두나무 결합 불허가 맞물려 중립으로 본다.",
+    "risk": [
+     "증시 변동성",
+     "외국인 매도",
+     "가상자산 규제"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612313684i",
+     "https://www.fnnews.com/news/202612311730261011",
+     "https://www.fnnews.com/news/202612311033330230"
+    ]
+   },
+   {
+    "name": "철강",
+    "score": 0,
+    "reason": "미국 관세 조치는 구리에 집중돼 철강에 대한 직접 영향은 적다. 중국 제조업 PMI가 석 달째 위축돼 수요 회복 신호도 없어 중립으로 본다.",
+    "risk": [
+     "미국 232조 관세",
+     "중국 공급과잉"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123113543493541",
+     "https://www.fnnews.com/news/202701010118590444"
+    ]
+   },
+   {
+    "name": "에너지화학",
+    "score": 1,
+    "reason": "이란 재공습 검토로 유가가 반등했고 휘발유 최고가격제가 해제돼 정유사 마진 개선 여지가 커졌다. 에틸렌 스프레드 개선 전망도 나온다. 샤힌 프로젝트 지연은 부담이다.",
+    "risk": [
+     "중동 지정학",
+     "가격 규제",
+     "중국 증설"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/commodities-futures/oil-prices-bounce-back-on-worries-about-fresh-u-s-strikes-8a542ec5?mod=rss_markets_main",
+     "https://view.asiae.co.kr/article/2026123117515913188",
+     "https://www.fnnews.com/news/202612291503103670"
+    ]
+   },
+   {
+    "name": "운송",
+    "score": -1,
+    "reason": "유가 급등은 항공 연료비 부담을 키운다. 택배 물동량은 사상 최대지만 빅3의 수익성이 악화되고 있다.",
+    "risk": [
+     "유가 급등",
+     "중동 지정학",
+     "고환율"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/202612314221i",
+     "https://www.fnnews.com/news/202612311739405029",
+     "https://www.fnnews.com/news/202612311505371018"
+    ]
+   },
+   {
+    "name": "2차전지",
+    "score": 0,
+    "reason": "스텔란티스의 북미 합작법인 철수와 EV 판매 지연에 따른 LG화학 목표가 하향은 악재다. 반면 외국인의 연말 2차전지 매수와 삼성SDI의 지분 확보는 엇갈리는 신호다.",
+    "risk": [
+     "미국 EV 세액공제",
+     "EV 수요 둔화",
+     "대미투자 불확실성"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612310942510691",
+     "https://www.fnnews.com/news/202612301831435601",
+     "https://www.hankyung.com/article/202612313654i"
+    ]
+   },
+   {
+    "name": "바이오",
+    "score": 0,
+    "reason": "셀트리온 허가, 식약처의 AI 심사·CDMO 수출 지원, 신약 건보 적용은 긍정적이다. 하지만 개별 기업 이슈 중심이고, 금리 상승과 중국 경쟁 심화가 부담이다.",
+    "risk": [
+     "금리 상승",
+     "중국 경쟁",
+     "약가 정책"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123121095399708",
+     "https://view.asiae.co.kr/article/2026123113525084592",
+     "https://www.hankyung.com/article/202612301415i"
+    ]
+   },
+   {
+    "name": "소프트웨어",
+    "score": 1,
+    "reason": "정부가 민관 9조 원 규모 프론티어 AI 사업과 공공 AI 서비스 확대를 추진하고 있다. 연이은 해킹 사고로 보안주 수요도 커지고 있다.",
+    "risk": [
+     "정부 예산 집행",
+     "AI 규제",
+     "개인정보 규제"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123109270929560",
+     "https://www.fnnews.com/news/202612310312546279",
+     "https://www.hankyung.com/article/2026123125526"
+    ]
+   },
+   {
+    "name": "화장품",
+    "score": 0,
+    "reason": "업종 주가에 의미 있는 정책·업황 뉴스가 없다.",
+    "risk": [
+     "미국 관세",
+     "중국 소비 둔화"
+    ],
+    "sources": []
+   },
+   {
+    "name": "헬스케어",
+    "score": 0,
+    "reason": "희귀질환 산정특례 확대와 신약 건보 적용은 환자 부담 완화 정책이다. 의료기관·기기 업종 실적에 미치는 영향은 제한적이다.",
+    "risk": [
+     "건강보험 재정",
+     "의료정책"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123110445324611",
+     "https://view.asiae.co.kr/article/2026123110254995468"
+    ]
+   },
+   {
+    "name": "중공업",
+    "score": 0,
+    "reason": "중국 조선사 추격과 FLNG 경쟁 심화, HD현대중공업 시총 순위 하락은 이미 주가에 상당 부분 반영됐다. 알래스카 LNG 협력 논의는 장기 기회다.",
+    "risk": [
+     "중국 경쟁",
+     "수주 경쟁 심화"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202612301418079180",
+     "https://www.hankyung.com/article/2026123015786",
+     "https://www.fnnews.com/news/202612311518164518"
+    ]
+   },
+   {
+    "name": "기계장비",
+    "score": 0,
+    "reason": "정부가 공공부문 AI 로봇 1400대 보급에 나서지만 규모가 작아 업종 전반에 미치는 영향은 제한적이다.",
+    "risk": [
+     "정부 예산",
+     "중국산 로봇 경쟁"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026122917263847029",
+     "https://www.hankyung.com/article/2026123128607"
+    ]
+   },
+   {
+    "name": "미디어",
+    "score": 0,
+    "reason": "오락·문화 업종이 단기 반등했지만 정책·업황 근거가 약하다.",
+    "risk": [
+     "중국 규제"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123016014043395"
+    ]
+   },
+   {
+    "name": "생활소비재",
+    "score": 0,
+    "reason": "롯데웰푸드 등의 가격 인상은 마진에 우호적이다. 반면 물가 3%와 고금리로 소비 여력이 약화되고 있어 엇갈린다.",
+    "risk": [
+     "물가 상승",
+     "원재료비",
+     "소비 위축"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123110202871587",
+     "https://www.fnnews.com/news/202612310835327476"
+    ]
+   },
+   {
+    "name": "방산",
+    "score": 1,
+    "reason": "K9A2 전투용 적합 판정과 KF-21 양산 첫해 인도 목표 달성으로 수주·양산 가시성이 높아졌다. 미국의 이란·쿠바 군사행동과 중국의 대만 위협 등 지정학 긴장도 우호적이다.",
+    "risk": [
+     "지정학",
+     "수출 승인",
+     "방위비 예산"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123109265726189",
+     "https://view.asiae.co.kr/article/2026123114533538243",
+     "https://www.cnbc.com/2026/12/31/china-taiwan-military-us-pentagon-report.html"
+    ]
+   },
+   {
+    "name": "조선",
+    "score": 0,
+    "reason": "중국의 친환경 선박 추격 경고와 FLNG 경쟁이 부담이다. 호르무즈 긴장과 북극항로 지원은 장기 기회 요인이어서 중립으로 본다.",
+    "risk": [
+     "중국 경쟁",
+     "중동 지정학"
+    ],
+    "sources": [
+     "https://www.hankyung.com/article/2026123140501",
+     "https://www.fnnews.com/news/202612311232396022",
+     "https://www.fnnews.com/news/202612311734101937"
+    ]
+   }
+  ],
+  "us": [
+   {
+    "name": "기술",
+    "score": -1,
+    "reason": "FOMC 의사록의 추가 인상 시사와 10년물 5% 돌파로 성장주 밸류에이션 부담이 커졌다. 구글 제미나이·데이터독 보안 사고와 AI 수익성 의구심도 더해졌다.",
+    "risk": [
+     "금리 인상",
+     "AI 투자 수익성",
+     "사이버보안"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html",
+     "https://www.wsj.com/finance/treasury-yields-jump-as-oil-prices-rise-73b94106?mod=rss_markets_main",
+     "https://www.cnbc.com/2026/12/30/google-says-the-gemini-hack-was-material-it-hasnt-said-why.html"
+    ]
+   },
+   {
+    "name": "반도체",
+    "score": -1,
+    "reason": "수출통제 현대화법 발효와 중국의 희토류 보복 가능성, 마이크론의 9거래일 연속 하락, SK하이닉스 증설에 따른 메모리 공급 우려가 부담이다. 브로드컴 등 맞춤형 칩 수요는 일부 상쇄 요인이다.",
+    "risk": [
+     "수출통제",
+     "희토류 보복",
+     "금리 인상"
+    ],
+    "sources": [
+     "https://view.asiae.co.kr/article/2026123110004752431",
+     "https://seekingalpha.com/news/4687867-micron-stock-on-track-for-first-9-day-losing-streak-since-2015?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
+     "https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html"
+    ]
+   },
+   {
+    "name": "금융",
+    "score": -1,
+    "reason": "의회를 장악한 민주당이 신용카드, 사모펀드, 주택 관련 규제를 준비하고 있다. 가상자산 급락과 예측시장 규제 강화도 부담이다.",
+    "risk": [
+     "금융 규제",
+     "의회 권력 교체",
+     "가상자산"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/regulation/how-the-democrats-plan-to-level-their-sights-on-wall-street-7f47fce9?mod=rss_markets_main",
+     "https://www.cnbc.com/2026/12/30/bombshell-court-ruling-takes-down-one-of-cryptos-hottest-trades.html",
+     "https://www.fnnews.com/news/202612311022179895"
+    ]
+   },
+   {
+    "name": "에너지",
+    "score": 1,
+    "reason": "트럼프의 이란 재공습 검토와 호르무즈 해협 선박 공격 지속으로 유가가 급반등했다. 다만 최종 결정은 나지 않았고, 천연가스는 온화한 날씨로 약세다.",
+    "risk": [
+     "이란 공습",
+     "호르무즈 해협",
+     "천연가스 약세"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/commodities-futures/oil-prices-bounce-back-on-worries-about-fresh-u-s-strikes-8a542ec5?mod=rss_markets_main",
+     "https://www.fnnews.com/news/202612311336529662",
+     "https://www.wsj.com/finance/commodities-futures/u-s-natural-gas-futures-fall-ahead-of-storage-data-7a6b61e8?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "헬스케어",
+    "score": 0,
+    "reason": "FDA 신약 승인이 사상 최대인 점은 긍정적이다. 반면 1월 시행되는 메디케이드 근로 요건에 따른 가입자 이탈 우려와 제약사 특허 절벽·GLP-1 가격 하락 부담이 상쇄된다.",
+    "risk": [
+     "메디케이드 정책",
+     "약가",
+     "특허 절벽"
+    ],
+    "sources": [
+     "https://seekingalpha.com/news/4687868-fda-drug-approvals-hit-record-in-2026-despite-turmoil?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
+     "https://www.cnbc.com/2026/12/31/medicaid-work-requirements-eligibility.html",
+     "https://www.cnbc.com/2026/12/31/pharma-2027-obesity-drugs-cancer.html"
+    ]
+   },
+   {
+    "name": "산업재",
+    "score": 0,
+    "reason": "구리 관세로 전기장비 원가 부담이 늘고 금리 상승도 부담이다. 반면 전력 인프라 수요(GE 버노바 수주)가 견조해 중립으로 본다.",
+    "risk": [
+     "구리 관세",
+     "금리 인상",
+     "경기 둔화"
+    ],
+    "sources": [
+     "https://www.fnnews.com/news/202701010118590444",
+     "https://www.cnbc.com/investingclub/2026/12/30/palo-alto-hits-a-record-shrugs-off-a-downgrade-plus-a-big-win-for-ge-vernova.html"
+    ]
+   },
+   {
+    "name": "방산",
+    "score": 1,
+    "reason": "이란 재공습 검토, 쿠바 공습, 펜타곤의 중국 대만 침공 리허설 보고서 등 지정학 긴장이 높아져 방산 수요에 우호적이다.",
+    "risk": [
+     "지정학",
+     "의회 전쟁권한 견제",
+     "국방예산"
+    ],
+    "sources": [
+     "https://seekingalpha.com/news/4687863-trump-weighs-fresh-iran-campaign-after-security-meeting-no-decision-yet?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
+     "https://www.cnbc.com/2026/12/31/china-taiwan-military-us-pentagon-report.html",
+     "https://www.fnnews.com/news/202612310911023789"
+    ]
+   },
+   {
+    "name": "임의소비재",
+    "score": -1,
+    "reason": "연준 추가 인상 전망, 7%대 모기지 금리, 사상 최대 수준의 외식업 파산, 0.8% 성장률 추정 등 소비 여건이 나빠지고 있다.",
+    "risk": [
+     "금리 인상",
+     "소비 둔화",
+     "관세"
+    ],
+    "sources": [
+     "https://www.marketwatch.com/story/mortgage-rates-stuck-above-7-cap-a-tough-year-for-home-buyers-2027-might-not-be-much-better-a3e0258a?mod=mw_rss_topstories",
+     "https://www.cnbc.com/2026/12/30/restaurant-bankruptcies-2026.html",
+     "https://www.trefis.com/stock/spy/articles/638201/us-growth-may-slow-to-0-8-as-the-fed-raises-rates-is-your-s-p-500-fund-safe/2026-12-31?.tsrc=rss"
+    ]
+   },
+   {
+    "name": "필수소비재",
+    "score": 0,
+    "reason": "경기 둔화 국면의 방어적 수요는 있다. 다만 연말 방어주 로테이션 이후 도이체방크가 밸류에이션에 신중해졌고, 원가 상승 압력도 있어 중립으로 본다.",
+    "risk": [
+     "밸류에이션",
+     "원재료 가격",
+     "관세"
+    ],
+    "sources": [
+     "https://seekingalpha.com/news/4687865-after-late-2026-defensive-rotation-deutsche-turns-cautious-on-cpg-valuations?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news"
+    ]
+   },
+   {
+    "name": "유틸리티",
+    "score": -1,
+    "reason": "10년물 금리 5% 돌파와 추가 인상 전망은 채권 대체 자산인 유틸리티에 악재다. AI 전력 수요가 일부 상쇄한다.",
+    "risk": [
+     "금리 상승",
+     "규제 요금"
+    ],
+    "sources": [
+     "https://www.wsj.com/finance/treasury-yields-jump-as-oil-prices-rise-73b94106?mod=rss_markets_main",
+     "https://www.marketwatch.com/story/the-bond-market-is-flashing-a-5-warning-for-stocks-and-the-economy-ahead-of-2027-5c24b740?mod=mw_rss_topstories"
+    ]
+   },
+   {
+    "name": "소재",
+    "score": 1,
+    "reason": "232조 정제 구리 관세(15%, 2028년 30%)로 미국 내 구리 가격이 급등해 미국 구리 생산·정련 업체에 직접 수혜다. 금·은 약세는 일부 부담이다.",
+    "risk": [
+     "관세 정책 변경",
+     "글로벌 수요 둔화",
+     "귀금속 약세"
+    ],
+    "sources": [
+     "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-addresses-national-security-risks-by-protecting-the-american-copper-refining-industry/",
+     "https://www.cnbc.com/2026/12/31/copper-prices-trump-tariff.html",
+     "https://www.wsj.com/finance/commodities-futures/gold-drops-as-fed-minutes-boost-rate-hike-expectations-e0468748?mod=rss_markets_main"
+    ]
+   },
+   {
+    "name": "통신",
+    "score": 0,
+    "reason": "스냅의 주 검찰총장 합의 등 개별 이슈뿐이고 업종 전반의 뚜렷한 정책 변화는 없다.",
+    "risk": [
+     "플랫폼 규제",
+     "금리"
+    ],
+    "sources": [
+     "https://www.cnbc.com/2026/12/30/snap-to-pay-up-to-500-million-in-settlement-child-social-media-use.html"
+    ]
+   }
+  ]
+ },
+ "policy": [
+  {
+   "title": "트럼프의 이란 재공습 검토(미결정)",
+   "impact": "유가와 미 국채금리가 급등했다. 에너지·방산에는 호재, 항공·운송과 성장주에는 악재다. 국내 정유사는 유가 상승 수혜, 항공사는 연료비 부담을 진다.",
+   "sectors": [
+    "미국 에너지",
+    "미국 방산",
+    "국내 에너지화학",
+    "국내 방산",
+    "국내 운송"
+   ],
+   "sources": [
+    "https://seekingalpha.com/news/4687863-trump-weighs-fresh-iran-campaign-after-security-meeting-no-decision-yet?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
+    "https://www.wsj.com/finance/commodities-futures/oil-prices-bounce-back-on-worries-about-fresh-u-s-strikes-8a542ec5?mod=rss_markets_main",
+    "https://www.fnnews.com/news/202612311336529662"
+   ]
+  },
+  {
+   "title": "연준 매파적 의사록과 미 10년물 5% 돌파",
+   "impact": "추가 인상, 일부는 빅스텝 가능성이 거론됐다. 기술·유틸리티·임의소비재 등 금리 민감 업종의 밸류에이션 압박이 커지고, 신흥국 자금 유출 우려도 생긴다.",
+   "sectors": [
+    "미국 기술",
+    "미국 유틸리티",
+    "미국 임의소비재",
+    "국내 건설",
+    "국내 반도체"
+   ],
+   "sources": [
+    "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+    "https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html",
+    "https://www.wsj.com/finance/treasury-yields-jump-as-oil-prices-rise-73b94106?mod=rss_markets_main"
+   ]
+  },
+  {
+   "title": "정제 구리 232조 관세 15%(2028년 30%)",
+   "impact": "미국 구리 생산·정련 업체에는 호재다. 구리를 쓰는 미국 전기장비·제조업체는 원가가 오르고, 대미 구리 수출 기업은 부담을 진다.",
+   "sectors": [
+    "미국 소재",
+    "미국 산업재",
+    "국내 철강"
+   ],
+   "sources": [
+    "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/",
+    "https://www.cnbc.com/2026/12/31/copper-prices-trump-tariff.html",
+    "https://www.fnnews.com/news/202701010118590444"
+   ]
+  },
+  {
+   "title": "미국 반도체 수출통제 현대화법 1월 2일 발효와 중국 보복 전망",
+   "impact": "대중 AI 칩 수출 제한이 법제화된다. 중국의 희토류 등 단계적 보복이 예상돼 미국·국내 반도체 공급망과 중국 매출 비중이 큰 기업에 부담이다.",
+   "sectors": [
+    "미국 반도체",
+    "국내 반도체",
+    "미국 기술"
+   ],
+   "sources": [
+    "https://view.asiae.co.kr/article/2026123110004752431"
+   ]
+  },
+  {
+   "title": "중국산 커넥티드 차량 미국 진입 금지법(최소 2042년까지) 서명",
+   "impact": "미국 시장에서 중국 완성차와의 경쟁이 차단돼 미국·한국 완성차에 중장기 우호적이다. 다만 중국차는 한국 등 제3시장 공세를 강화하고 있다.",
+   "sectors": [
+    "국내 자동차",
+    "미국 임의소비재"
+   ],
+   "sources": [
+    "https://view.asiae.co.kr/article/2026123114051624106",
+    "https://finance.yahoo.com/economy/policy/articles/top-midday-stories-trump-signs-162340324.html?.tsrc=rss",
+    "https://view.asiae.co.kr/article/2026123015580423353"
+   ]
+  },
+  {
+   "title": "민주당 의회 장악: 월가 규제와 관세·세액공제 불확실성",
+   "impact": "신용카드, 사모펀드, 주택 관련 규제가 강화될 전망이다. 관세는 유지되는데 세액공제는 불투명해져 국내 기업의 대미 투자 셈법이 복잡해진다.",
+   "sectors": [
+    "미국 금융",
+    "국내 2차전지",
+    "국내 자동차"
+   ],
+   "sources": [
+    "https://www.wsj.com/finance/regulation/how-the-democrats-plan-to-level-their-sights-on-wall-street-7f47fce9?mod=rss_markets_main",
+    "https://www.fnnews.com/news/202612311703218059"
+   ]
+  },
+  {
+   "title": "국내 물가 3% 안팎·한은 긴축 기조와 은행 대출 규제 완화",
+   "impact": "고금리 장기화는 건설·소비에 부담이다. 은행은 대출 재개와 마진 방어로 상대적 수혜를 본다. 휘발유 최고가격제 해제는 정유사에 우호적이다.",
+   "sectors": [
+    "국내 은행",
+    "국내 건설",
+    "국내 생활소비재",
+    "국내 에너지화학"
+   ],
+   "sources": [
+    "https://biz.heraldcorp.com/article/10984902",
+    "https://biz.heraldcorp.com/article/10985659",
+    "https://view.asiae.co.kr/article/2026123117515913188"
+   ]
+  },
+  {
+   "title": "정부 AI 투자 확대(9조 원 프론티어 AI, 공공 AI 서비스·AI 로봇 보급)",
+   "impact": "국내 AI 소프트웨어·클라우드·보안 기업의 공공 수요가 늘어난다. 로봇 업체에는 초기 시장이 생긴다.",
+   "sectors": [
+    "국내 소프트웨어",
+    "국내 기계장비"
+   ],
+   "sources": [
+    "https://view.asiae.co.kr/article/2026123109270929560",
+    "https://www.fnnews.com/news/202612310312546279",
+    "https://view.asiae.co.kr/article/2026122917263847029"
+   ]
+  }
+ ]
+}
