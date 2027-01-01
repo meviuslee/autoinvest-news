@@ -6,6 +6,7 @@
 const fs = require('fs');
 const L = require('./lib');
 const { chart } = require('./chart');
+const { avoid } = require('./avoid');
 const mode = process.argv[2] === 'company' ? 'company' : 'brief';
 const cand = new Set(JSON.parse(fs.readFileSync('scripts/kr-candidates.json', 'utf8')).map((x) => x.code));
 const list = JSON.parse(fs.readFileSync('scripts/kr-companies.json', 'utf8')).filter((x) => mode === 'company' || cand.has(x.code));
@@ -17,6 +18,7 @@ const DULL = /투자설명서|일괄신고|증권발행실적|파생결합|효�
 // 여러 종목을 한꺼번에 다룬 시황 기사
 const WIDE = /기업공시 \[|장중시황|개장시황|마감시황|시황\]|코스피.{0,12}(출발|마감|하락|상승|약세|강세|보합)|공매도|특징주 정리|오늘의 증시/;
 
+const hist = new Map();   // 피할 종목 계산용: 최근 30거래일 종가·거래량, 외국인 순매수(주)
 async function prices(x, lastDay) {
   const [days, inv] = await Promise.all([
     L.daum(`/api/quote/A${x.code}/days?symbolCode=A${x.code}&page=1&perPage=${mode === 'brief' ? 260 : 26}&pagination=true`).catch((e) => { miss('시세', e); return []; }),
@@ -27,6 +29,7 @@ async function prices(x, lastDay) {
     const avg = d.slice(1, 21).reduce((s, r) => s + r.accTradePrice, 0) / Math.min(20, d.length - 1);
     Object.assign(x, { day: lastDay, close: a.tradePrice, d1: ret(1), d5: ret(5), d20: ret(20), value: eok(a.accTradePrice), valueX: avg > 0 ? L.r2(a.accTradePrice / avg, 1) : null, ...(mode === 'brief' && { chart: chart(d) }) });
   }
+  if (mode === 'brief') hist.set(x.code, { days: d.slice(0, 30).map((r) => ({ date: r.date.slice(0, 10), close: r.tradePrice, vol: r.accTradeVolume })), frg: inv.filter((r) => r.date.slice(0, 10) <= lastDay).map((r) => ({ date: r.date.slice(0, 10), n: r.foreignStraightPurchaseVolume })) });
   // 수급은 주식 수 × 그날 가격으로 어림한 금액. 모두 0이면 아직 집계 전이라 비워 둔다
   const f = inv.filter((r) => r.date.slice(0, 10) <= lastDay);
   if (f[0]?.date.slice(0, 10) === lastDay && (f[0].foreignStraightPurchaseVolume || f[0].institutionStraightPurchaseVolume)) {
@@ -98,6 +101,20 @@ async function openDart(byCorp, from, today) {
     await L.sleep(700);
   }
 }
+// 지난 한 달 잠정 실적을 낸 날(피할 종목용). 공정공시만 불러 20쪽 안팎
+async function earnDays(byCorp, today) {
+  if (!KEY) throw new Error('OpenDART 키가 없음');
+  const d8 = (d) => d.replace(/-/g, ''), from = new Date(Date.parse(today) - 35 * 864e5).toISOString().slice(0, 10), out = new Map();
+  for (let p = 1, last = 1; p <= last; p++) {
+    const j = await L.json(`${API}list.json?crtfc_key=${KEY}&bgn_de=${d8(from)}&end_de=${d8(today)}&pblntf_detail_ty=I002&page_no=${p}&page_count=100`).catch(() => { throw new Error('OpenDART 연결 실패'); });
+    if (j.status === '013') return out;
+    if (j.status !== '000') throw new Error('OpenDART ' + j.status);
+    last = j.total_page; if (last > 80) throw new Error('OpenDART 목록이 너무 김');
+    for (const r of j.list) { const x = byCorp.get(r.corp_code), t = r.report_nm.replace(/\s/g, ''); if (x && EARN.test(t) && !/정정/.test(t)) out.set(x.code, [...(out.get(x.code) || []), r.rcept_dt.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')]); }
+    await L.sleep(700);
+  }
+  return out;
+}
 // 공시 원문(압축 파일)에서 첫 문서만 글로
 async function openDoc(no) {
   if (!KEY) throw new Error('OpenDART 키가 없음');
@@ -148,6 +165,8 @@ async function reports(byCode, from, today) {
   const sinceDay = mode === 'company' ? days[4].day : lastDay, since = sinceDay + (mode === 'company' ? ' 00:00' : ' 15:30');
   const late = (d) => d.at >= (d.at.length > 10 ? since : sinceDay);   // 시각을 모르는 공시는 날짜로만
   for (const x of list) Object.assign(x, { disc: [], rep: [], news: [] });
+  const byCorp = new Map(list.filter((x) => x.corp).map((x) => [x.corp, x]));
+  const earned = mode === 'brief' ? earnDays(byCorp, today).catch((e) => { miss('지난 실적', e); return null; }) : null;   // 시세를 받는 동안 같이
   await L.pool(list, 6, async (x) => { await prices(x, lastDay); await news(x, since); if (process.env.REFRESH) await preMarket(x, today); });
   // 앞서 만든 종목별 파일이 있으면 그 뒤 날짜만 새로 읽는다
   let dartFrom = sinceDay;
@@ -158,7 +177,8 @@ async function reports(byCode, from, today) {
       list.forEach((x, i) => { x.disc = old[i].items.filter((d) => d.kind === '공시' && late(d) && /rcpNo=/.test(d.link)).map(({ title, src, at, link, body }) => ({ title, src, at, link, body })); });
     }
   }
-  const byCorp = new Map(list.filter((x) => x.corp).map((x) => [x.corp, x]));
+  const av = mode === 'brief' ? avoid(hist, await earned, lastDay) : null, no = new Map((av?.list || []).map((x) => [x.code, x.why]));
+  if (av) for (const [k, n] of [['earn', '지난 실적'], ['flow', '외국인 순매도']]) if (!av.ok[k]) console.log(`::warning::피할 종목: ${n} 자료가 없어 그 까닭은 빠짐`);
   let earn = mode === 'brief' ? [] : null;
   await disclosures(byCorp, dartFrom, today, earn).catch((e) => { earn = null; console.error('DART 홈페이지:', e.message, '→ OpenDART로'); webDown = true; return openDart(byCorp, dartFrom, today); }).catch(async (e) => {
     // 둘 다 막히면 다음 금융(코스콤 공시)에서 종목별로 받는다
@@ -177,11 +197,11 @@ async function reports(byCode, from, today) {
   for (const x of list) { x.disc = x.disc.filter(late); tag('n', x.news); tag('d', x.disc); tag('r', x.rep); }
   const priced = list.filter((x) => x.d1 != null).length, flowed = list.filter((x) => x.frg != null).length;
   const s = (v, u = '') => (v == null ? '모름' : (v > 0 ? '+' : '') + v + u);
-  const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')}${x.pre != null ? ` 오늘 장전 ${s(x.pre, '%')}` : ''} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배)${x.chart ? ` | 차트 20일선 ${s(x.chart.m20, '%')} 60일선 ${s(x.chart.m60, '%')}${x.chart.hot.length ? ` 과열(${x.chart.hot.join('·')})` : ''}${x.chart.dip.length ? ` 눌림(${x.chart.dip.join('·')})` : ''}` : ' | 차트 모름'} | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
+  const rows = list.map((x) => `${x.code} ${x.name} | 전일 ${s(x.d1, '%')} 5일 ${s(x.d5, '%')} 20일 ${s(x.d20, '%')}${x.pre != null ? ` 오늘 장전 ${s(x.pre, '%')}` : ''} | 대금 ${x.value ?? '모름'}억(${x.valueX ?? '?'}배)${x.chart ? ` | 차트 20일선 ${s(x.chart.m20, '%')} 60일선 ${s(x.chart.m60, '%')}${x.chart.hot.length ? ` 과열(${x.chart.hot.join('·')})` : ''}${x.chart.dip.length ? ` 눌림(${x.chart.dip.join('·')})` : ''}` : ' | 차트 모름'}${no.has(x.code) ? ` | 피할 종목(${no.get(x.code)})` : ''} | 외인 ${s(x.frg)} 5일 ${s(x.frg5)} | 기관 ${s(x.inst)} 5일 ${s(x.inst5)} | 소식 ${[...(x.news || []), ...x.disc, ...x.rep].map((i) => i.id).join(',') || '없음'}`);
   const notes = list.flatMap((x) => [...(x.news || []), ...x.disc, ...x.rep].map((i) => `${i.id} ${x.code} ${x.name} [${i.at.slice(5)} ${i.src}] ${i.title}${i.body ? ` — ${i.body}` : ''}${i.hit && i.sum ? ` — ${i.sum.slice(0, 110)}` : ''}${i.id[0] === 'd' && i.at.length === 10 ? ' (낸 시각 모름 — 장중에 이미 반영됐을 수 있음)' : ''}${i.kind === 'old' ? ' (직전 거래일 발간 — 이미 반영됐을 수 있음)' : ''}${i.target ? ` (목표가 ${i.target.toLocaleString('en-US')}원)` : ''}`));
   fs.mkdirSync('work', { recursive: true });
   const files = [...L.chunks(fs, 'stocks', rows), ...L.chunks(fs, 'stock-news', notes)];
-  fs.writeFileSync('work/stocks.json', JSON.stringify({ v: 1, at: new Date(now).toISOString(), day: lastDay, since, errors, earn, files, stocks: list.map(({ corp, mk, ...x }) => x) }));
-  console.log(mode, '종목', list.length, '시세', priced, '수급', flowed, '뉴스', c.n, '공시', c.d, '리포트', c.r, '기준', lastDay, since, JSON.stringify(errors), files.join(' '), earn ? '실적 ' + earn.map((e) => e.name).join('·') : '실적 모름', process.env.REFRESH ? '장전 ' + list.filter((x) => x.pre != null).length + ' ' + JSON.stringify(preSeen) : '');
+  fs.writeFileSync('work/stocks.json', JSON.stringify({ v: 1, at: new Date(now).toISOString(), day: lastDay, since, errors, earn, ...(av && (av.ok.earn || av.ok.flow) && { avoid: av.list }), files, stocks: list.map(({ corp, mk, ...x }) => x) }));
+  console.log(mode, '종목', list.length, '시세', priced, '수급', flowed, '뉴스', c.n, '공시', c.d, '리포트', c.r, '기준', lastDay, since, JSON.stringify(errors), files.join(' '), av ? '피할 ' + av.list.length + JSON.stringify(av.ok) : '', earn ? '실적 ' + earn.map((e) => e.name).join('·') : '실적 모름', process.env.REFRESH ? '장전 ' + list.filter((x) => x.pre != null).length + ' ' + JSON.stringify(preSeen) : '');
   if (priced < list.length * 0.8) { console.error('시세를 못 받은 종목이 너무 많음'); process.exit(1); }
 })().catch((e) => { console.error(e); process.exit(1); });

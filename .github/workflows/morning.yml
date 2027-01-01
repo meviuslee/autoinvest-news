@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p work
           node scripts/fetch-market.js & a=$!
-          if [ -n "$REFRESH" ]; then jq '{day, generatedAt, headline, summary, us, usSectors, macro, koreaBias, picks, pickNames, pickWhy, korea, watch, risks}' "brief/$(TZ=Asia/Seoul date +%F).json" > work/first.json; fi
+          if [ -n "$REFRESH" ]; then jq '{day, generatedAt, headline, summary, us, usSectors, macro, koreaBias, picks, pickNames, pickWhy, korea, watch, risks, avoid}' "brief/$(TZ=Asia/Seoul date +%F).json" > work/first.json; fi
           ( node scripts/fetch-news.js && { timeout 120 node scripts/fetch-body.js || echo '::warning::본문 없이 진행'; } ) & b=$!
           timeout 240 node scripts/fetch-stocks.js brief & c=$!
           wait "$a"
